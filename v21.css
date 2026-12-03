@@ -148,3 +148,10 @@
 .news__maker img { height: 15px; width: auto; opacity: 0.75; }
 .news__maker a:hover img { opacity: 1; }
 .ticker__set .ticker__web img { height: 16px; opacity: 0.4; }
+
+/* Websitesponsor klein in de header */
+.nav__maker { display: inline-flex; align-items: center; gap: 6px; font-size: var(--sc-t-xs); color: color-mix(in oklab, #fff 70%, transparent); text-decoration: none; white-space: nowrap; }
+.nav__maker img { height: 13px; width: auto; opacity: 0.8; }
+.nav__maker:hover { color: #fff; }
+.nav__maker:hover img { opacity: 1; }
+@media (max-width: 700px) { .nav__maker span { display: none; } }
