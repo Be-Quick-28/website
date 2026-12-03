@@ -1,0 +1,150 @@
+/* v2.1: feedback overleg 2 december verwerkt bovenop v2 */
+
+:root { --notice-h: 0px; --goud: #b8902c; --zilver: #8c8f94; --brons: #a1653a; }
+
+.notice {
+  position: fixed; inset: 0 0 auto; z-index: 60;
+  display: flex; align-items: center; justify-content: center; gap: var(--sc-4); flex-wrap: wrap;
+  padding: 10px 3.25rem 10px var(--sc-4);
+  background: var(--sc-accent); color: #fff; font-size: var(--sc-t-sm);
+}
+.notice[hidden] { display: none; }
+.notice p { margin: 0; }
+.notice a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
+.notice__close {
+  position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+  background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; padding: 4px 8px; cursor: pointer;
+}
+.top { top: var(--notice-h); }
+
+/* Nieuws: compact, hoofdbericht links en drie kleine berichten ernaast */
+#nieuws.spread { padding-top: var(--sc-7); padding-bottom: var(--sc-7); }
+#nieuws .spread__head { margin-bottom: var(--sc-5); }
+#nieuws .sc-display--md { font-size: var(--sc-t-xl); }
+.news { gap: var(--sc-3) var(--sc-5); align-items: start; }
+.news .slot--hero { grid-column: 1 / span 4; grid-row: 1 / span 3; }
+.news .slot:nth-child(2),
+.news .slot:nth-child(3),
+.news .slot:nth-child(4) { grid-column: 5 / span 2; padding: 4px; }
+.news .slot:not(.slot--hero)::before { font-size: 2rem; }
+.news .slot:not(.slot--hero) .sticker {
+  --r: 0deg;
+  display: grid; grid-template-columns: 42% 1fr; gap: var(--sc-3); align-items: center;
+  padding: 6px;
+}
+.news .slot:not(.slot--hero) .sticker__label { padding: 0; }
+.news .slot:not(.slot--hero) .sticker__label b { display: none; }
+.news .slot:not(.slot--hero) .sticker__label strong { font-size: var(--sc-t-sm); }
+.news .slot:not(.slot--hero) .sticker__label em { font-size: var(--sc-t-xs); margin-top: 2px; }
+.news .slot:not(.slot--hero) .tag { font-size: 0.68rem; }
+.news .slot--hero .sticker__label strong { font-size: var(--sc-t-lg); }
+
+/* Agenda, leden en ouders, uitslagen: licht en naast elkaar */
+.trio { background: var(--paper); color: var(--paper-ink); --sc-ink-soft: var(--paper-soft); --sc-hairline: color-mix(in oklab, var(--paper-ink) 14%, transparent); }
+.trio__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sc-5); align-items: start; }
+.trio__panel { background: #fff; border-radius: 6px; border-top: 4px solid var(--sc-accent); padding: var(--sc-5); box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); }
+.trio.sc-section { padding-block: var(--sc-7); }
+.trio .sc-display--md { font-size: var(--sc-t-lg); }
+.trio__panel { font-size: var(--sc-t-sm); }
+.trio .dates li { grid-template-columns: 3.5rem 1fr; gap: var(--sc-3); padding: var(--sc-2) 0; }
+.trio .dates time { font-size: var(--sc-t-xs); }
+.trio .dates time b { font-size: var(--sc-t-base); }
+.trio .dates strong, .trio__links strong { font-size: var(--sc-t-sm); }
+.trio .dates em, .trio__links span, .trio__note { font-size: var(--sc-t-xs); }
+.trio__links a, .trio__scores li { padding: var(--sc-2) 0; }
+.trio__scores b { font-size: var(--sc-t-base) !important; }
+.trio__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sc-3); margin-bottom: var(--sc-4); }
+.trio .dates { margin: 0; }
+.trio__links, .trio__scores { list-style: none; margin: 0; padding: 0; }
+.trio__links a { display: block; padding: var(--sc-3) 0; border-bottom: 1px solid var(--sc-hairline); text-decoration: none; color: inherit; }
+.trio__links strong { display: block; font-family: var(--sc-font-display); font-weight: 780; }
+.trio__links span { font-size: var(--sc-t-sm); color: var(--paper-soft); }
+.trio__links a:hover strong { color: var(--sc-accent); }
+.trio__scores li { display: flex; justify-content: space-between; gap: var(--sc-3); padding: var(--sc-3) 0; border-bottom: 1px solid var(--sc-hairline); }
+.trio__scores i { font-style: normal; color: var(--paper-soft); }
+.trio__scores b { font-family: var(--sc-font-display); font-style: italic; font-weight: 900; font-size: var(--sc-t-lg); }
+.trio__note { margin: var(--sc-4) 0 0; font-size: var(--sc-t-sm); color: var(--paper-soft); }
+
+/* Roulerende foto's in de opening */
+.hero-rotator { position: absolute; inset: 0; z-index: 0; }
+.hero-rotator .sc-stage__poster { opacity: 0; transition: opacity 1.4s ease; }
+.hero-rotator .sc-stage__poster.is-active { opacity: 1; }
+
+/* Roulerend fotoblok */
+.rotator { position: relative; aspect-ratio: 3 / 2; background: #000; }
+.rotator img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.rotator img.is-active { opacity: 1; }
+
+/* Sponsoren */
+.spons { background: var(--paper); color: var(--paper-ink); }
+.spons__week { display: grid; grid-template-columns: 1fr 2fr; border-radius: 6px; overflow: hidden; background: var(--sc-canvas); color: #f6f1ec; box-shadow: var(--sc-e3); }
+.spons__logo { display: grid; place-items: center; background: #fff; padding: var(--sc-6); }
+.spons__copy { padding: var(--sc-6) var(--sc-7); }
+.spons__copy p { color: #cfc4bd; max-width: 52ch; }
+.spons__copy .link { color: #fff; }
+.spons__kicker { margin: 0 0 var(--sc-2); font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #ff6a5f !important; }
+.spons__tiers { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--sc-5); margin-top: var(--sc-5); }
+.tier { background: #fff; border-radius: 6px; border-top: 4px solid var(--c); padding: var(--sc-4) var(--sc-5); box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); }
+.tier--goud { --c: var(--goud); }
+.tier--zilver { --c: var(--zilver); }
+.tier--brons { --c: var(--brons); }
+.tier__label { margin: 0 0 var(--sc-3); font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+.tier ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-5); min-height: 4.5rem; }
+.tier img { max-height: 3.6rem; width: auto; height: auto; }
+.tier--goud img { max-height: 5rem; }
+.tier__text { font-family: var(--sc-font-display); font-style: italic; font-weight: 900; font-size: var(--sc-t-xl); }
+.spons__web { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: var(--sc-5) 0 0; font-size: var(--sc-t-xs); color: var(--paper-soft); }
+.spons__web img { height: 15px; width: auto; opacity: 0.7; }
+.spons__web a:hover img { opacity: 1; }
+
+.foot__maker { display: inline-flex; align-items: center; gap: 8px; }
+.foot__maker img { height: 16px; width: auto; }
+
+/* Lid worden: één rustig blok onderaan */
+.joinup { background: var(--paper); color: var(--paper-ink); --sc-ink: var(--paper-ink); --sc-ink-soft: var(--paper-soft); padding-block: var(--sc-7); }
+.joinup__grid { display: grid; grid-template-columns: 1fr auto; gap: var(--sc-7); align-items: center; background: #fff; border-radius: 6px; padding: var(--sc-6); box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); }
+.joinup .sc-display--md { font-size: var(--sc-t-xl); margin-bottom: var(--sc-4); }
+.joinup__steps { list-style: none; margin: 0 0 var(--sc-5); padding: 0; display: grid; gap: var(--sc-2); }
+.joinup__steps li { display: flex; gap: var(--sc-3); align-items: baseline; font-size: var(--sc-t-sm); }
+.joinup__steps b { font-family: var(--sc-font-display); font-style: italic; font-weight: 900; color: var(--sc-accent); min-width: 1rem; }
+.joinup__steps strong { font-weight: 600; }
+.joinup .cta-row { align-items: center; }
+.joinup .empty { width: clamp(9rem, 14vw, 12rem); rotate: 2deg; border-color: color-mix(in oklab, var(--paper-ink) 30%, transparent); }
+.joinup .empty__no { font-size: clamp(2.6rem, 5vw, 4rem); }
+.joinup .empty__txt { font-size: var(--sc-t-sm); }
+
+@media (max-width: 900px) {
+  .joinup__grid { grid-template-columns: 1fr; }
+  .joinup .empty { display: none; }
+  .trio__grid, .spons__tiers, .spons__week { grid-template-columns: 1fr; }
+  .news .slot--hero { grid-column: 1 / -1; grid-row: auto; }
+  .news .slot:nth-child(2),
+  .news .slot:nth-child(3),
+  .news .slot:nth-child(4) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .news .slot:nth-child(2),
+  .news .slot:nth-child(3),
+  .news .slot:nth-child(4) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotator img { transition: none; }
+}
+
+/* Sponsorbalk tussen opening en nieuws */
+.ticker { position: relative; z-index: 3; background: #fff; border-block: 1px solid color-mix(in oklab, var(--paper-ink) 10%, transparent); overflow: hidden; padding-block: 10px; }
+.ticker::before, .ticker::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6rem; z-index: 1; pointer-events: none; }
+.ticker::before { left: 0; background: linear-gradient(to right, #fff, transparent); }
+.ticker::after { right: 0; background: linear-gradient(to left, #fff, transparent); }
+.ticker__track { display: flex; width: max-content; animation: ticker 45s linear infinite; }
+.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker__set { display: flex; align-items: center; gap: 4.5rem; list-style: none; margin: 0; padding: 0 2.25rem; }
+.ticker__set li { flex: none; }
+.ticker__set img { height: 30px; width: auto; filter: grayscale(1); opacity: 0.55; }
+.ticker__text { font-family: var(--sc-font-display); font-style: italic; font-weight: 800; font-size: var(--sc-t-sm); color: var(--paper-ink); opacity: 0.55; white-space: nowrap; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker__track { animation: none; }
+}
