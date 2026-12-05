@@ -34,18 +34,24 @@
     });
   }
 
+  function rotateItems(rotator) {
+    const marked = rotator.querySelectorAll("[data-rotate-item]");
+    return [...(marked.length ? marked : rotator.querySelectorAll("img"))];
+  }
+
+  function advance(rotator) {
+    const items = rotateItems(rotator);
+    if (items.length < 2) return;
+    const current = Math.max(0, items.findIndex((item) => item.classList.contains("is-active")));
+    items.forEach((item) => item.classList.remove("is-active"));
+    items[(current + 1) % items.length].classList.add("is-active");
+  }
+
   function initRotators() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.querySelectorAll("[data-rotator]").forEach((rotator) => {
-      const images = [...rotator.querySelectorAll("img")];
-      if (images.length < 2) return;
       const interval = Number(rotator.dataset.interval) || ROTATE_INTERVAL_MS;
-      let current = 0;
-      setInterval(() => {
-        images[current].classList.remove("is-active");
-        current = (current + 1) % images.length;
-        images[current].classList.add("is-active");
-      }, interval);
+      setInterval(() => advance(rotator), interval);
     });
   }
 
