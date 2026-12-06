@@ -7,17 +7,23 @@ const RESULTS_COUNT = 3;
 const HOME_TEAMS = ["Heren 1", "Vrouwen 1"];
 const LOCALE = "nl-NL";
 const TIME_ZONE = "Europe/Amsterdam";
+const INSTAGRAM_COUNT = 6;
+const NAV_PLATFORMS = ["instagram", "facebook"];
+const MATCH_CATEGORIES = ["Heren 1", "Vrouwen 1"];
 
 const IMAGE = `{alt, hotspot, asset->{url}}`;
 const NEWS_FIELDS = `{titel, datum, categorie, samenvatting, link, foto${IMAGE}}`;
 const QUERY = `{
   "lead": *[_type == "nieuwsbericht" && plaats == "hoofd"] | order(datum desc)[0]${NEWS_FIELDS},
+  "matchNews": *[_type == "nieuwsbericht" && categorie in ${JSON.stringify(MATCH_CATEGORIES)}] | order(datum desc)[0]{titel, categorie, foto${IMAGE}},
   "news": *[_type == "nieuwsbericht" && !(plaats == "hoofd")] | order(datum desc)[0...${NEWS_GRID_COUNT}]${NEWS_FIELDS},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},
   "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
+    openingsplaatjes[]{tekst, foto${IMAGE}},
+    instagramAccount, instagramFeedUrl, socials[]{platform, url},
     pupil{naam, toelichting, foto${IMAGE}},
     vrijwilliger{naam, toelichting, foto${IMAGE}},
     "sponsor": sponsorVanDeWeek->{naam, verhaal, website, logo${IMAGE}},
@@ -184,7 +190,74 @@ function renderTicker(sponsors) {
   track.innerHTML = `<ul class="ticker__set">${items(false)}</ul><ul class="ticker__set" aria-hidden="true">${items(true)}</ul>`;
 }
 
+const ICONS = {
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>',
+  facebook: '<path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v9h4v-9h3l1-4h-4V9c0-.6.4-1 1-1z"/>',
+  x: '<path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/>',
+  linkedin: '<path fill="currentColor" d="M4 9h4v11H4zM6 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 6h4v1.6c.6-1 1.9-1.9 3.6-1.9 3 0 3.4 2 3.4 4.5V20h-4v-5.8c0-1.4 0-3-2-3s-2 1.4-2 2.9V20h-4z"/>',
+  tiktok: '<path fill="currentColor" d="M16 3c.4 2.3 1.9 3.9 4 4.1v3.3c-1.5 0-2.9-.5-4-1.3V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3H16z"/>',
+  youtube: '<path fill="currentColor" d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12a31 31 0 0 0 .4 3.8 3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.2.4-2.5.4-3.8s-.1-2.6-.4-3.8zM10 15.2V8.8l5.2 3.2-5.2 3.2z"/>',
+};
+const PLATFORM_NAMES = { instagram: "Instagram", facebook: "Facebook", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube" };
+
+function renderOpening(page, lead, matchNews) {
+  const auto = [
+    lead && { foto: lead.foto, tekst: lead.categorie || "Clubnieuws" },
+    matchNews && { foto: matchNews.foto, tekst: matchNews.categorie },
+  ];
+  document.querySelectorAll("[data-opening]").forEach((figure) => {
+    const index = Number(figure.dataset.opening);
+    const chosen = page?.openingsplaatjes?.[index];
+    const plaatje = chosen?.foto ? chosen : auto[index];
+    if (!plaatje?.foto) return;
+    figure.querySelector("img").src = imageUrl(plaatje.foto, 800, 533);
+    figure.querySelector("figcaption").innerHTML = `<b>0${index + 1}</b> ${esc(plaatje.tekst)}`;
+  });
+}
+
+function socialItems(socials) {
+  return socials
+    .filter((social) => ICONS[social.platform] && /^https:\/\//.test(social.url ?? ""))
+    .map((social) => `<li><a href="${esc(social.url)}" aria-label="Be Quick op ${esc(PLATFORM_NAMES[social.platform])}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[social.platform]}</svg></a></li>`)
+    .join("");
+}
+
+function renderSocials(socials) {
+  if (!socials?.length) return;
+  document.querySelectorAll("[data-socials]").forEach((list) => {
+    const isNav = list.classList.contains("socials--nav");
+    list.innerHTML = socialItems(isNav ? socials.filter((s) => NAV_PLATFORMS.includes(s.platform)) : socials);
+  });
+}
+
+const instagramPosts = (feed) => (Array.isArray(feed) ? feed : feed?.posts ?? []);
+const postImage = (post) => post.sizes?.medium?.mediaUrl || post.thumbnailUrl || post.mediaUrl;
+
+async function renderInstagram(page) {
+  const link = document.querySelector("[data-insta-link]");
+  if (link && page?.instagramAccount) {
+    link.href = `https://www.instagram.com/${encodeURIComponent(page.instagramAccount)}/`;
+    link.textContent = `@${page.instagramAccount}`;
+  }
+  const grid = document.querySelector("[data-insta-grid]");
+  if (!grid || !/^https:\/\//.test(page?.instagramFeedUrl ?? "")) return;
+  try {
+    const response = await fetch(page.instagramFeedUrl);
+    if (!response.ok) throw new Error(`Instagram-feed antwoordde met ${response.status}`);
+    const posts = instagramPosts(await response.json()).filter(postImage).slice(0, INSTAGRAM_COUNT);
+    if (!posts.length) return;
+    grid.innerHTML = posts
+      .map((post) => `<li><a href="${esc(safeUrl(post.permalink))}"><img src="${esc(postImage(post))}" alt="${esc((post.prunedCaption || post.caption || "Instagram-post van Be Quick").slice(0, 120))}" loading="lazy"></a></li>`)
+      .join("");
+  } catch (error) {
+    console.error("[bequick] Instagram-feed niet geladen, vaste foto's blijven staan", error);
+  }
+}
+
 function render(content) {
+  renderOpening(content.page, content.lead, content.matchNews);
+  renderSocials(content.page?.socials);
+  renderInstagram(content.page);
   renderLead(content.lead);
   renderNewsGrid(content.news);
   renderAgenda(content.agenda);
