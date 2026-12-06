@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="v21.css">
 <link rel="stylesheet" href="v22.css">
 <link rel="stylesheet" href="v23.css">
+<link rel="stylesheet" href="v24.css">
 </head>
 <body>
 
@@ -155,39 +156,11 @@
     </div>
   </section>
 
-  <!-- Sponsorbalk: websitesponsor vast links, sponsoren lopen rustig voorbij -->
-  <aside class="ticker" aria-label="Onze sponsoren">
-    <div class="ticker__viewport">
-    <div class="ticker__track" data-ticker-track>
-      <ul class="ticker__set">
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt="Veldman Productions"></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt="L&amp;M Sportswear"></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt="L&amp;M Workwear"></li>
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt=""></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt=""></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt=""></li>
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt=""></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt=""></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt=""></li>
-      </ul>
-      <ul class="ticker__set" aria-hidden="true">
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt=""></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt=""></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt=""></li>
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt=""></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt=""></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt=""></li>
-          <li><img src="assets/sp-veldman.png" width="250" height="150" alt=""></li>
-          <li class="ticker__text">PLUS Oldengarm</li>
-          <li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt=""></li>
-          <li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt=""></li>
-      </ul>
-    </div>
+  <!-- Logowand: rustig wisselende sponsorlogo's -->
+  <aside class="wall" aria-label="Onze sponsoren">
+    <div class="sc-wrap wall__inner">
+      <p class="wall__label">Met dank aan<br>onze sponsoren</p>
+      <ul class="wall__set" data-wall><li class="wall__text">PLUS Oldengarm</li><li><img src="assets/sp-veldman.png" alt="Veldman Productions"></li><li><img src="assets/sp-lm-sportswear.png" alt="L&amp;M Sportswear"></li><li><img src="assets/sp-lm-workwear.png" alt="L&amp;M Workwear"></li><li><img src="assets/inside-ai-dark.png" alt="Inside AI"></li></ul>
     </div>
   </aside>
 
@@ -204,8 +177,8 @@
           </ol>
         </div>
         <div class="trio__panel">
-          <div class="trio__head"><h2 class="sc-display sc-display--md">Voor leden en ouders</h2></div>
-          <ul class="trio__links">
+          <div class="trio__head"><h2 class="sc-display sc-display--md">Leden en ouders</h2></div>
+          <ul class="trio__links" data-member-links>
             <li><a href="https://www.bequick28.nl/wedstrijden/programma-deze-week/"><strong>Programma</strong><span>Wie speelt waar</span></a></li>
             <li><a href="https://www.bequick28.nl/wedstrijden/afgelastingen/"><strong>Afgelastingen</strong><span>Gaat het door?</span></a></li>
             <li><a href="https://www.bequick28.nl/wedstrijden/trainingsschema/"><strong>Trainingsschema</strong><span>Tijden en velden</span></a></li>
@@ -309,35 +282,49 @@
     </div>
   </section>
 
-  <!-- Sponsoren: sponsor van de week, goud, zilver, brons -->
-    <section id="sponsoren" class="spons sc-section" data-sc-act="flow">
-      <div class="sc-wrap">
-        <div class="spread__head"><h2 class="sc-display sc-display--lg">Onze sponsoren</h2><a class="spread__more" href="https://www.bequick28.nl/club/sponsoring/sponsorinfo/">Sponsor worden</a></div>
-        <article class="spons__week" data-sponsor-week>
-          <div class="spons__logo"><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt="L&amp;M Sportswear"></div>
-          <div class="spons__copy">
-            <p class="spons__kicker">Sponsor van de week</p>
-            <h3 class="sc-display sc-display--md">L&amp;M Sportswear</h3>
-            <p>Elke week zetten we een van onze sponsoren in het zonnetje. Zonder hen geen tenues, geen ballen en geen activiteiten in de kantine.</p>
-            <a class="link" href="https://www.bequick28.nl/club/sponsoring/sponsoren/">Lees het verhaal</a>
-          </div>
-          <figure class="spons__park rotator" data-rotator data-interval="5000">
-            <img class="is-active" src="assets/hoofdveld.jpg" width="1024" height="688" alt="Reclameborden langs het hoofdveld">
-            <img src="assets/vr1-dss.jpg" width="797" height="529" alt="Vrouwen 1 in duel voor de reclameborden" loading="lazy">
-            <img src="assets/kantine.jpg" width="806" height="537" alt="Het terras bij de kantine" loading="lazy">
-            <img src="assets/hele-club.jpg" width="1024" height="536" alt="De hele club op het hoofdveld" loading="lazy">
+  <!-- Sponsoren: hoofdsponsor, sponsor van de week, sportpark, niveaus -->
+  <section id="sponsoren" class="spons2 sc-section" data-sc-act="flow">
+    <div class="sc-wrap">
+      <header class="spread__head">
+        <h2 class="sc-display sc-display--md">Onze sponsoren</h2>
+        <a class="spread__more" href="https://www.bequick28.nl/club/sponsoring/sponsorinfo/">Sponsor worden</a>
+      </header>
+      <div class="spons2__top">
+        <article class="spons2__main" data-sponsor-main>
+          <p class="spons2__kicker">Hoofdsponsor</p>
+          <div class="spons2__logo"><span class="spons2__name">PLUS Oldengarm</span></div>
+          <p class="spons2__text">Hier komt het verhaal van de hoofdsponsor, aangeleverd door de sponsorcommissie.</p>
+          <a class="link" href="https://www.bequick28.nl/club/sponsoring/sponsoren/">Bezoek de website</a>
+        </article>
+        <div class="spons2__side">
+          <article class="spons2__week" data-sponsor-week>
+            <div class="spons2__weeklogo"><img src="assets/sp-lm-sportswear.png" alt="L&amp;M Sportswear"></div>
+            <div>
+              <p class="spons2__kicker">Sponsor van de week</p>
+              <h3>L&amp;M Sportswear</h3>
+              <p class="spons2__text">Elke week zetten we een van onze sponsoren in het zonnetje.</p>
+              <a class="link" href="https://www.bequick28.nl/club/sponsoring/sponsoren/">Lees het verhaal</a>
+            </div>
+          </article>
+          <figure class="spons2__park rotator" data-rotator data-interval="5000">
+            <img class="is-active" src="assets/hoofdveld.jpg" alt="Reclameborden langs het hoofdveld">
+            <img src="assets/vr1-dss.jpg" alt="Vrouwen 1 in duel voor de reclameborden" loading="lazy">
+            <img src="assets/kantine.jpg" alt="Het terras bij de kantine" loading="lazy">
+            <img src="assets/hele-club.jpg" alt="De hele club op het hoofdveld" loading="lazy">
             <figcaption>Sponsoren op ons sportpark</figcaption>
           </figure>
-        </article>
-        <div class="spons__tiers" data-sponsor-tiers>
-          <div class="tier tier--goud"><p class="tier__label">Goud</p><ul><li class="tier__text">PLUS Oldengarm</li></ul></div>
-          <div class="tier tier--zilver"><p class="tier__label">Zilver</p><ul><li><img src="assets/sp-veldman.png" width="250" height="150" alt="Veldman Productions" loading="lazy"></li></ul></div>
-          <div class="tier tier--brons"><p class="tier__label">Brons</p><ul><li><img src="assets/sp-lm-sportswear.png" width="180" height="93" alt="L&amp;M Sportswear" loading="lazy"></li><li><img src="assets/sp-lm-workwear.png" width="180" height="85" alt="L&amp;M Workwear" loading="lazy"></li></ul></div>
         </div>
       </div>
-    </section>
+      <div class="spons2__tiers" data-sponsor-tiers>
+          <div class="tier2 tier2--goud"><p class="tier2__label">Goud</p><ul><li class="tile"><img src="assets/sp-veldman.png" alt="Veldman Productions" loading="lazy"></li></ul></div>
+          <div class="tier2 tier2--zilver"><p class="tier2__label">Zilver</p><ul><li class="tile"><img src="assets/sp-lm-sportswear.png" alt="L&amp;M Sportswear" loading="lazy"></li></ul></div>
+          <div class="tier2 tier2--brons"><p class="tier2__label">Brons</p><ul><li class="tile"><img src="assets/sp-lm-workwear.png" alt="L&amp;M Workwear" loading="lazy"></li></ul></div>
+          <div class="tier2 tier2--website"><p class="tier2__label">Websitesponsor</p><ul><li class="tile"><img src="assets/inside-ai-dark.png" alt="Inside AI" loading="lazy"></li></ul></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- 7 · Historie: de piek -->
+  <!-- 7 · Historie: de piek -->
   <section id="historie" class="history" data-sc-act="pan" data-sc-span="6.2">
     <div data-sc-stage class="history__stage">
       <p class="history__year sc-nums" aria-hidden="true" data-year-display>1928</p>
@@ -422,6 +409,6 @@
 <script>ScrollCraft.mount(document.body);</script>
 <script src="album.js"></script>
 <script src="v21.js"></script>
-<script src="v22-sanity.js?v=23" type="module"></script>
+<script src="v22-sanity.js?v=24" type="module"></script>
 </body>
 </html>

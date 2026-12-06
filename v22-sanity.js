@@ -27,9 +27,10 @@ const QUERY = `{
     pupil{naam, toelichting, foto${IMAGE}},
     vrijwilliger{naam, toelichting, foto${IMAGE}},
     "sponsor": sponsorVanDeWeek->{naam, verhaal, website, logo${IMAGE}},
+    snelkoppelingen[]{titel, toelichting, link},
     sponsorplekken[]${IMAGE}
   },
-  "sponsors": *[_type == "sponsor"] | order(naam asc){naam, niveau, website, inSponsorbalk, logo${IMAGE}}
+  "sponsors": *[_type == "sponsor"] | order(naam asc){naam, niveau, website, verhaal, inSponsorbalk, logo${IMAGE}}
 }`;
 
 const esc = (value) =>
@@ -146,48 +147,100 @@ function renderSpotlight(page) {
   });
 }
 
+const WALL_SIZE = 6;
+const WALL_INTERVAL_MS = 5000;
+const WALL_FADE_MS = 600;
+const TIER_LEVELS = ["goud", "zilver", "brons", "website"];
+const LEVEL_ORDER = ["hoofd", ...TIER_LEVELS, "overig"];
+let wallTimer;
+
+const logoUrl = (logo, height) => (logo?.asset?.url ? `${logo.asset.url}?h=${height}&fit=max&auto=format` : "");
+
+const sponsorMark = (s, height, alt = s.naam) =>
+  s.logo ? `<img src="${esc(logoUrl(s.logo, height))}" alt="${esc(alt)}" loading="lazy">` : `<span class="tile--text">${esc(s.naam)}</span>`;
+
+const sponsorLink = (s, inner) => (/^https:\/\//.test(s.website ?? "") ? `<a href="${esc(s.website)}">${inner}</a>` : inner);
+
+function renderSponsorMain(main) {
+  const card = document.querySelector("[data-sponsor-main]");
+  if (!card || !main) return;
+  card.querySelector(".spons2__logo").innerHTML = main.logo
+    ? `<img src="${esc(logoUrl(main.logo, 320))}" alt="${esc(main.naam)}">`
+    : `<span class="spons2__name">${esc(main.naam)}</span>`;
+  if (main.verhaal) card.querySelector(".spons2__text").textContent = main.verhaal;
+  const link = card.querySelector(".link");
+  if (/^https:\/\//.test(main.website ?? "")) link.href = main.website;
+}
+
 function renderSponsorWeek(sponsor) {
   const week = document.querySelector("[data-sponsor-week]");
   if (!week || !sponsor) return;
-  const logo = week.querySelector(".spons__logo");
-  logo.innerHTML = sponsor.logo ? `<img src="${esc(sponsor.logo.asset.url)}" alt="${esc(sponsor.naam)}">` : `<span class="tier__text">${esc(sponsor.naam)}</span>`;
-  week.querySelector(".spons__copy h3").textContent = sponsor.naam;
-  if (sponsor.verhaal) week.querySelector(".spons__copy p:not(.spons__kicker)").textContent = sponsor.verhaal;
-  if (sponsor.website) week.querySelector(".spons__copy .link").href = safeUrl(sponsor.website);
+  week.querySelector(".spons2__weeklogo").innerHTML = sponsorMark(sponsor, 180);
+  week.querySelector("h3").textContent = sponsor.naam;
+  if (sponsor.verhaal) week.querySelector(".spons2__text").textContent = sponsor.verhaal;
+  if (/^https:\/\//.test(sponsor.website ?? "")) week.querySelector(".link").href = sponsor.website;
 }
 
 function renderSponsorPhotos(photos) {
-  const park = document.querySelector(".spons__park");
+  const park = document.querySelector(".spons2__park");
   if (!park || !photos?.length) return;
   park.querySelectorAll("img").forEach((img) => img.remove());
   const html = photos.map((p, i) => `<img${i === 0 ? ' class="is-active"' : ""} src="${esc(imageUrl(p, 900, 600))}" alt="${esc(p.alt)}" loading="lazy">`).join("");
   park.insertAdjacentHTML("afterbegin", html);
 }
 
-const sponsorMark = (s, alt = s.naam) =>
-  s.logo ? `<img src="${esc(s.logo.asset.url)}" alt="${esc(alt)}" loading="lazy">` : `<span class="tier__text">${esc(s.naam)}</span>`;
-
 function renderTiers(sponsors) {
   const tiers = document.querySelector("[data-sponsor-tiers]");
   if (!tiers || !sponsors?.length) return;
-  ["goud", "zilver", "brons"].forEach((level) => {
-    const list = tiers.querySelector(`.tier--${level} ul`);
+  TIER_LEVELS.forEach((level) => {
+    const row = tiers.querySelector(`.tier2--${level}`);
+    if (!row) return;
     const members = sponsors.filter((s) => s.niveau === level);
-    if (!list || !members.length) return;
-    list.innerHTML = members.map((s) => `<li>${sponsorMark(s)}</li>`).join("");
+    row.hidden = members.length === 0;
+    row.querySelector("ul").innerHTML = members.map((s) => `<li class="tile">${sponsorLink(s, sponsorMark(s, 160))}</li>`).join("");
   });
 }
 
-function renderTicker(sponsors) {
-  const track = document.querySelector("[data-ticker-track]");
-  const shown = sponsors?.filter((s) => s.inSponsorbalk !== false) ?? [];
-  if (!track || !shown.length) return;
-  const repeats = Math.max(2, Math.ceil(12 / shown.length));
-  const items = (isCopy) =>
-    Array.from({ length: repeats }, () =>
-      shown.map((s) => (s.logo ? `<li>${sponsorMark(s, isCopy ? "" : s.naam)}</li>` : `<li class="ticker__text">${esc(s.naam)}</li>`)).join(""),
-    ).join("");
-  track.innerHTML = `<ul class="ticker__set">${items(false)}</ul><ul class="ticker__set" aria-hidden="true">${items(true)}</ul>`;
+function showWallSet(items, start) {
+  items.forEach((item, i) => {
+    item.hidden = i < start || i >= start + WALL_SIZE;
+  });
+}
+
+function startWall() {
+  const list = document.querySelector("[data-wall]");
+  if (!list) return;
+  clearInterval(wallTimer);
+  const items = [...list.children];
+  let start = 0;
+  showWallSet(items, start);
+  if (items.length <= WALL_SIZE || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  wallTimer = setInterval(() => {
+    list.classList.add("is-fading");
+    setTimeout(() => {
+      start = start + WALL_SIZE >= items.length ? 0 : start + WALL_SIZE;
+      showWallSet(items, start);
+      list.classList.remove("is-fading");
+    }, WALL_FADE_MS);
+  }, WALL_INTERVAL_MS);
+}
+
+function renderWall(sponsors) {
+  const list = document.querySelector("[data-wall]");
+  const shown = (sponsors ?? [])
+    .filter((s) => s.inSponsorbalk !== false)
+    .sort((a, b) => LEVEL_ORDER.indexOf(a.niveau) - LEVEL_ORDER.indexOf(b.niveau));
+  if (!list || !shown.length) return;
+  list.innerHTML = shown.map((s) => (s.logo ? `<li>${sponsorMark(s, 80)}</li>` : `<li class="wall__text">${esc(s.naam)}</li>`)).join("");
+  startWall();
+}
+
+function renderMemberLinks(links) {
+  const list = document.querySelector("[data-member-links]");
+  if (!list || !links?.length) return;
+  list.innerHTML = links
+    .map((l) => `<li><a href="${esc(safeUrl(l.link))}"><strong>${esc(l.titel)}</strong><span>${esc(l.toelichting)}</span></a></li>`)
+    .join("");
 }
 
 const ICONS = {
@@ -265,12 +318,16 @@ function render(content) {
   renderResults(content.results);
   renderNotice(content.page);
   renderSpotlight(content.page);
+  renderMemberLinks(content.page?.snelkoppelingen);
+  renderSponsorMain(content.sponsors?.find((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
   renderSponsorPhotos(content.page?.sponsorplekken);
   renderTiers(content.sponsors);
-  renderTicker(content.sponsors);
+  renderWall(content.sponsors);
   document.documentElement.dataset.content = "sanity";
 }
+
+startWall();
 
 fetchContent()
   .then(render)
