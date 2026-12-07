@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="v22.css">
 <link rel="stylesheet" href="v23.css">
 <link rel="stylesheet" href="v24.css">
+<link rel="stylesheet" href="v25.css">
 </head>
 <body>
 
@@ -165,7 +166,7 @@
   </aside>
 
   <!-- Vier blokken: agenda, leden en ouders, thuiswedstrijden, uitslagen -->
-    <section id="agenda" class="trio trio--four sc-section" data-sc-act="flow">
+    <section id="agenda" class="trio trio--four trio--five sc-section" data-sc-act="flow">
       <div class="sc-wrap trio__grid">
         <div class="trio__panel">
           <div class="trio__head"><h2 class="sc-display sc-display--md">Agenda</h2><a class="spread__more" href="https://www.bequick28.nl/activiteiten/">Hele agenda</a></div>
@@ -202,6 +203,21 @@
           </ol>
           <p class="trio__note">Alle uitslagen en standen staan in de <a href="https://www.voetbal.nl/">Voetbal.nl-app</a>.</p>
         </div>
+        <div class="trio__panel">
+          <div class="trio__head"><h2 class="sc-display sc-display--md">Redactie en contact</h2></div>
+          <ul class="crew" data-editors>
+            <li><a href="mailto:webmaster@bequick28.nl"><strong>Gerco Grevers</strong><span>Redactie</span></a></li>
+            <li><a href="mailto:webmaster@bequick28.nl"><strong>Jan de Gunst</strong><span>Redactie</span></a></li>
+            <li><a href="mailto:media@bequick28.nl"><strong>Wessel Mensink</strong><span>Social media</span></a></li>
+          </ul>
+          <ul class="chips" data-social-chips>
+            <li><a href="https://www.instagram.com/bequick28_zwolle/">Instagram</a></li>
+            <li><a href="https://www.facebook.com/bequick28">Facebook</a></li>
+            <li><a href="https://www.linkedin.com/company/voetbalvereniging-be-quick-">LinkedIn</a></li>
+            <li><a href="https://x.com/bequick28">X</a></li>
+          </ul>
+          <p class="trio__note">Tip of fout gezien? <a href="mailto:webmaster@bequick28.nl">Mail de redactie</a>.</p>
+        </div>
       </div>
     </section>
 
@@ -234,7 +250,7 @@
     <div class="sc-wrap">
       <header class="spread__head">
         <h2 class="sc-display sc-display--md">Volg ons op Instagram</h2>
-        <a class="spread__more" data-insta-link href="https://www.instagram.com/bequick28_zwolle/">@bequick28_zwolle</a>
+        <span class="insta__links"><span data-insta-teams></span><a class="spread__more" data-insta-link href="https://www.instagram.com/bequick28_zwolle/">@bequick28_zwolle</a></span>
       </header>
       <ul class="insta__grid" data-insta-grid>
           <li><a href="https://www.instagram.com/bequick28_zwolle/"><img src="assets/vr1-opkomst.jpg" alt="Vrouwen 1 komt het veld op" loading="lazy"></a></li>
@@ -306,20 +322,23 @@
               <a class="link" href="https://www.bequick28.nl/club/sponsoring/sponsoren/">Lees het verhaal</a>
             </div>
           </article>
-          <figure class="spons2__park rotator" data-rotator data-interval="5000">
+        </div>
+      </div>
+      <div class="spons2__bottom">
+        <div class="spons2__media" data-sponsor-media><figure class="spons2__park rotator" data-rotator data-interval="5000">
             <img class="is-active" src="assets/hoofdveld.jpg" alt="Reclameborden langs het hoofdveld">
             <img src="assets/vr1-dss.jpg" alt="Vrouwen 1 in duel voor de reclameborden" loading="lazy">
             <img src="assets/kantine.jpg" alt="Het terras bij de kantine" loading="lazy">
             <img src="assets/hele-club.jpg" alt="De hele club op het hoofdveld" loading="lazy">
             <figcaption>Sponsoren op ons sportpark</figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="spons2__tiers" data-sponsor-tiers>
+          </figure></div>
+        <div class="spons2__tiers" data-sponsor-tiers>
           <div class="tier2 tier2--goud"><p class="tier2__label">Goud</p><ul><li class="tile"><img src="assets/sp-veldman.png" alt="Veldman Productions" loading="lazy"></li></ul></div>
           <div class="tier2 tier2--zilver"><p class="tier2__label">Zilver</p><ul><li class="tile"><img src="assets/sp-lm-sportswear.png" alt="L&amp;M Sportswear" loading="lazy"></li></ul></div>
           <div class="tier2 tier2--brons"><p class="tier2__label">Brons</p><ul><li class="tile"><img src="assets/sp-lm-workwear.png" alt="L&amp;M Workwear" loading="lazy"></li></ul></div>
           <div class="tier2 tier2--website"><p class="tier2__label">Websitesponsor</p><ul><li class="tile"><img src="assets/inside-ai-dark.png" alt="Inside AI" loading="lazy"></li></ul></div>
+          <div class="tier2 tier2--overig"><p class="tier2__label">Overige sponsoren</p><ul><li class="tile tile--cta"><a href="https://www.bequick28.nl/club/sponsoring/sponsorinfo/">Jouw bedrijf hier?</a></li></ul></div>
+        </div>
       </div>
     </div>
   </section>
@@ -409,6 +428,6 @@
 <script>ScrollCraft.mount(document.body);</script>
 <script src="album.js"></script>
 <script src="v21.js"></script>
-<script src="v22-sanity.js?v=24" type="module"></script>
+<script src="v22-sanity.js?v=25" type="module"></script>
 </body>
 </html>

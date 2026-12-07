@@ -1,7 +1,9 @@
 const PROJECT_ID = "19o0pdrn";
 const DATASET = "production";
 const API_VERSION = "2025-02-19";
-const NEWS_GRID_COUNT = 10;
+const NEWS_GRID_COUNT = 12;
+const NEWS_ROWS = 2;
+const NEWS_ROWS_NARROW = 3;
 const AGENDA_COUNT = 4;
 const RESULTS_COUNT = 3;
 const HOME_TEAMS = ["Heren 1", "Vrouwen 1"];
@@ -23,11 +25,13 @@ const QUERY = `{
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
     openingsplaatjes[]{tekst, foto${IMAGE}},
-    instagramAccount, instagramFeedUrl, socials[]{platform, url},
+    instagramAccount, instagramFeedUrl, socials[]{platform, url, label},
     pupil{naam, toelichting, foto${IMAGE}},
     vrijwilliger{naam, toelichting, foto${IMAGE}},
     "sponsor": sponsorVanDeWeek->{naam, verhaal, website, logo${IMAGE}},
     snelkoppelingen[]{titel, toelichting, link},
+    redactie[]{naam, rol, email},
+    "sponsorfilm": sponsorfilm.asset->url,
     sponsorplekken[]${IMAGE}
   },
   "sponsors": *[_type == "sponsor"] | order(naam asc){naam, niveau, website, verhaal, inSponsorbalk, logo${IMAGE}}
@@ -66,7 +70,7 @@ function renderLead(lead) {
   if (!target || !lead) return;
   target.innerHTML = `
         <a class="sticker news-lead__card is-stuck" href="${esc(safeUrl(lead.link))}">
-          <img src="${esc(imageUrl(lead.foto, 1600, 1000))}" width="1600" height="1000" alt="${esc(lead.foto?.alt)}">
+          <img src="${esc(imageUrl(lead.foto, 1800, 1200))}" width="1800" height="1200" alt="${esc(lead.foto?.alt)}">
           <span class="news-lead__text"><span class="tag">${esc(lead.categorie || "Clubnieuws")}</span><strong>${esc(lead.titel)}</strong><em>${esc(lead.samenvatting || longDate(lead.datum))}</em><span class="more">Lees het bericht</span></span>
         </a>`;
 }
@@ -79,7 +83,7 @@ function renderNewsGrid(items) {
       (item) => `
         <article class="slot">
           <a class="sticker is-stuck" href="${esc(safeUrl(item.link))}">
-            <img src="${esc(imageUrl(item.foto, 640, 427))}" width="640" height="427" alt="${esc(item.foto?.alt)}" loading="lazy">
+            <img src="${esc(imageUrl(item.foto, 600, 400))}" width="600" height="400" alt="${esc(item.foto?.alt)}" loading="lazy">
             <span class="sticker__label"><span><span class="tag">${esc(item.categorie || "Clubnieuws")}</span><strong>${esc(item.titel)}</strong><em>${esc(longDate(item.datum))}</em></span></span>
           </a>
         </article>`,
@@ -143,15 +147,16 @@ function renderSpotlight(page) {
     if (!item || !person?.foto) return;
     const label = i === 0 ? "Pupil van de week" : "Vrijwilliger van de week";
     item.querySelector("img").src = imageUrl(person.foto, 800, 533);
-    item.querySelector(".swap__cap").innerHTML = `<b>03</b> ${esc(label)}: ${esc(person.naam)}`;
+    item.querySelector(".swap__cap").innerHTML = `<b>03</b> ${esc(label)}<span class="swap__name">: ${esc(person.naam)}</span>`;
   });
 }
 
 const WALL_SIZE = 6;
 const WALL_INTERVAL_MS = 5000;
 const WALL_FADE_MS = 600;
-const TIER_LEVELS = ["goud", "zilver", "brons", "website"];
-const LEVEL_ORDER = ["hoofd", ...TIER_LEVELS, "overig"];
+const TIER_LEVELS = ["goud", "zilver", "brons", "website", "overig"];
+const LEVEL_ORDER = ["hoofd", ...TIER_LEVELS];
+const SPONSOR_INFO_URL = "https://www.bequick28.nl/club/sponsoring/sponsorinfo/";
 let wallTimer;
 
 const logoUrl = (logo, height) => (logo?.asset?.url ? `${logo.asset.url}?h=${height}&fit=max&auto=format` : "");
@@ -196,8 +201,9 @@ function renderTiers(sponsors) {
     const row = tiers.querySelector(`.tier2--${level}`);
     if (!row) return;
     const members = sponsors.filter((s) => s.niveau === level);
-    row.hidden = members.length === 0;
-    row.querySelector("ul").innerHTML = members.map((s) => `<li class="tile">${sponsorLink(s, sponsorMark(s, 160))}</li>`).join("");
+    const cta = `<li class="tile tile--cta"><a href="${SPONSOR_INFO_URL}">Jouw bedrijf hier?</a></li>`;
+    row.hidden = members.length === 0 && level !== "overig";
+    row.querySelector("ul").innerHTML = members.map((s) => `<li class="tile">${sponsorLink(s, sponsorMark(s, 160))}</li>`).join("") + (level === "overig" ? cta : "");
   });
 }
 
@@ -279,7 +285,8 @@ function renderSocials(socials) {
   if (!socials?.length) return;
   document.querySelectorAll("[data-socials]").forEach((list) => {
     const isNav = list.classList.contains("socials--nav");
-    list.innerHTML = socialItems(isNav ? socials.filter((s) => NAV_PLATFORMS.includes(s.platform)) : socials);
+    const club = socials.filter((s) => !s.label);
+    list.innerHTML = socialItems(isNav ? club.filter((s) => NAV_PLATFORMS.includes(s.platform)) : club);
   });
 }
 
@@ -307,18 +314,72 @@ async function renderInstagram(page) {
   }
 }
 
+function trimNewsGrid() {
+  const grid = document.querySelector("[data-news-grid]");
+  if (!grid) return;
+  const items = [...grid.children];
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  const rows = columns <= 2 ? NEWS_ROWS_NARROW : NEWS_ROWS;
+  const fullRows = Math.min(rows, Math.floor(items.length / columns));
+  const visible = Math.max(columns, fullRows * columns);
+  items.forEach((item, i) => {
+    item.hidden = i >= visible;
+  });
+}
+
+const socialLabel = (s) => `${PLATFORM_NAMES[s.platform]}${s.label ? ` ${s.label}` : ""}`;
+
+function renderEditors(editors) {
+  const list = document.querySelector("[data-editors]");
+  if (!list || !editors?.length) return;
+  list.innerHTML = editors
+    .map((e) => {
+      const inner = `<strong>${esc(e.naam)}</strong><span>${esc(e.rol)}</span>`;
+      return /^[^@\s]+@[^@\s]+$/.test(e.email ?? "") ? `<li><a href="mailto:${esc(e.email)}">${inner}</a></li>` : `<li><span class="crew__item">${inner}</span></li>`;
+    })
+    .join("");
+}
+
+function renderSocialChips(socials) {
+  const list = document.querySelector("[data-social-chips]");
+  if (!list || !socials?.length) return;
+  list.innerHTML = socials
+    .filter((s) => ICONS[s.platform] && /^https:\/\//.test(s.url ?? ""))
+    .map((s) => `<li><a href="${esc(s.url)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.platform]}</svg>${esc(socialLabel(s))}</a></li>`)
+    .join("");
+}
+
+function renderInstaTeams(socials) {
+  const target = document.querySelector("[data-insta-teams]");
+  const teams = (socials ?? []).filter((s) => s.platform === "instagram" && s.label && /^https:\/\//.test(s.url ?? ""));
+  if (!target || !teams.length) return;
+  target.innerHTML = teams.map((s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`).join("");
+}
+
+function renderSponsorFilm(url) {
+  const media = document.querySelector("[data-sponsor-media]");
+  if (!media || !/^https:\/\//.test(url ?? "")) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  media.innerHTML = `<video src="${esc(url)}" muted playsinline loop ${reduced ? "controls" : "autoplay"} aria-label="Dronebeelden van de sponsorplekken op het sportpark"></video>`;
+}
+
 function render(content) {
   renderOpening(content.page, content.lead, content.matchNews);
   renderSocials(content.page?.socials);
   renderInstagram(content.page);
   renderLead(content.lead);
   renderNewsGrid(content.news);
+  trimNewsGrid();
   renderAgenda(content.agenda);
   renderHomeMatches(content.home);
   renderResults(content.results);
   renderNotice(content.page);
   renderSpotlight(content.page);
   renderMemberLinks(content.page?.snelkoppelingen);
+  renderEditors(content.page?.redactie);
+  renderSocialChips(content.page?.socials);
+  renderInstaTeams(content.page?.socials);
+  renderSponsorFilm(content.page?.sponsorfilm);
   renderSponsorMain(content.sponsors?.find((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
   renderSponsorPhotos(content.page?.sponsorplekken);
@@ -328,6 +389,8 @@ function render(content) {
 }
 
 startWall();
+trimNewsGrid();
+addEventListener("resize", trimNewsGrid);
 
 fetchContent()
   .then(render)
