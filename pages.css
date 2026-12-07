@@ -54,3 +54,27 @@
   .team-grid .fixture__match { grid-row: 1; }
   .standing th:nth-child(4), .standing td:nth-child(4), .standing th:nth-child(5), .standing td:nth-child(5), .standing th:nth-child(6), .standing td:nth-child(6) { display: none; }
 }
+
+/* Teamoverzicht en teamdetail */
+body:not(.is-overview) .team-overview { display: none; }
+body:not(.is-overview) .team-kicker { display: none; }
+.is-overview .team-detail, .is-overview .team-back { display: none; }
+.team-back { color: var(--sc-accent); text-decoration: none; }
+.team-back::before { content: "\2190  "; }
+.teams-group + .teams-group { margin-top: var(--sc-7); }
+.teams-group h2 { font-family: var(--sc-font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: var(--sc-t-lg); margin: 0 0 var(--sc-3); }
+.teams-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--sc-3); }
+.teams-grid a { display: block; height: 100%; box-sizing: border-box; padding: var(--sc-4); background: #fff; border-radius: 6px; border-top: 3px solid var(--sc-accent); color: var(--paper-ink); text-decoration: none; box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); transition: transform 0.15s ease; }
+.teams-grid a:hover { transform: translateY(-2px); }
+.teams-grid strong { display: block; font-family: var(--sc-font-display); font-weight: 800; font-size: var(--sc-t-base); }
+.teams-grid span { font-size: var(--sc-t-xs); color: var(--paper-soft); }
+.team-sponsors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--sc-3); }
+.team-sponsors li { display: flex; align-items: center; justify-content: center; min-height: 5rem; padding: var(--sc-3); border: 1px solid var(--sc-hairline); border-radius: 6px; text-align: center; }
+.team-sponsors img { max-width: 100%; max-height: 3.5rem; object-fit: contain; }
+.team-sponsors__cta { border-style: dashed !important; }
+.team-sponsors__cta a { font-size: var(--sc-t-xs); font-weight: 600; color: var(--paper-soft); }
+.fixture__ref { display: block; font-weight: 400; color: var(--paper-soft); }
+.more { margin-top: var(--sc-4); }
+.more summary { cursor: pointer; font-weight: 600; font-size: var(--sc-t-sm); color: var(--sc-accent); padding: var(--sc-2) 0; }
+.more[open] summary { margin-bottom: var(--sc-3); }
+@media (prefers-reduced-motion: reduce) { .teams-grid a { transition: none; } }

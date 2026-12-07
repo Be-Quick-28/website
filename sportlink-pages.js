@@ -5,7 +5,10 @@ const RESULT_DAYS = 7;
 const TEAM_PROGRAM_DAYS = 90;
 const TEAM_RESULT_DAYS = 220;
 const TEAM_RESULT_WEEK_OFFSET = -30;
-const DEFAULT_TEAM = "157915";
+const RECENT_RESULTS = 3;
+const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
+const SPONSOR_INFO_URL = "https://www.bequick28.nl/club/sponsoring/sponsorinfo/";
+const TEAM_SPONSORS_QUERY = `*[_type == "team" && sportlinkTeamcode == $code][0]{sponsoren[]->{naam, website, "logo": logo.asset->url}}`;
 const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8"];
 
 const isOwnName = (name) => /^Be Quick\s?'28/.test(name ?? "");
@@ -15,6 +18,7 @@ const dayTitle = (key) => {
   const label = new Date(`${key}T12:00:00`).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
+const refereeName = (m) => String(m.scheidsrechter ?? "").replace(/^\S+\s+\(([^)]+)\)\s*/, "$1 ").trim();
 const timeOf = (m) => new Date(m.wedstrijddatum).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
 
 function groupByDay(matches) {
@@ -35,7 +39,7 @@ function matchRow(m, { withScore = false, linkTeam = true } = {}) {
     <span class="fixture__time sc-nums">${esc(timeOf(m))}</span>
     <span class="fixture__team">${teamCell}</span>
     <span class="fixture__match">${esc(m.thuisteam)} <i>-</i> ${esc(m.uitteam)}</span>
-    <span class="fixture__where">${esc(where)}</span>
+    <span class="fixture__where">${esc(where)}${!withScore && refereeName(m) ? `<span class="fixture__ref">Scheidsrechter: ${esc(refereeName(m))}</span>` : ""}</span>
     <span class="fixture__end">${score ? `<b class="sc-nums">${esc(score)}</b>` : status}</span>
   </li>`;
 }
@@ -92,14 +96,10 @@ function uniqueTeams(teams) {
 function renderTeamSelect(teams, selected) {
   const select = document.querySelector("[data-team-select]");
   if (!select) return;
-  const categories = [...new Set(teams.map((t) => t.leeftijdscategorie || "Overig"))].sort(
-    (a, b) => (CATEGORY_ORDER.indexOf(a) + 1 || 99) - (CATEGORY_ORDER.indexOf(b) + 1 || 99),
-  );
-  select.innerHTML = categories
+  select.innerHTML = byCategory(teams)
     .map(
-      (cat) =>
-        `<optgroup label="${esc(cat)}">${teams
-          .filter((t) => (t.leeftijdscategorie || "Overig") === cat)
+      ([cat, list]) =>
+        `<optgroup label="${esc(CATEGORY_TITLES[cat] ?? cat)}">${list
           .map((t) => `<option value="${esc(t.teamcode)}"${String(t.teamcode) === selected ? " selected" : ""}>${esc(teamLabel(t.teamnaam))}</option>`)
           .join("")}</optgroup>`,
     )
@@ -124,12 +124,67 @@ function renderStanding(rows) {
   target.innerHTML = `<table class="standing sc-nums"><thead><tr><th>#</th><th>Team</th><th title="Gespeeld">G</th><th title="Gewonnen">W</th><th title="Gelijk">GL</th><th title="Verloren">V</th><th>Doelpunten</th><th>Ptn</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
+const byCategory = (teams) => {
+  const categories = [...new Set(teams.map((t) => t.leeftijdscategorie || "Overig"))].sort(
+    (a, b) => (CATEGORY_ORDER.indexOf(a) + 1 || 99) - (CATEGORY_ORDER.indexOf(b) + 1 || 99),
+  );
+  return categories.map((cat) => [cat, teams.filter((t) => (t.leeftijdscategorie || "Overig") === cat)]);
+};
+
+const CATEGORY_TITLES = { Senioren: "Heren", "Senioren Vrouwen": "Vrouwen" };
+
+function renderOverview(teams) {
+  const target = document.querySelector("[data-team-overview]");
+  target.innerHTML = byCategory(teams)
+    .map(
+      ([cat, list]) => `<section class="teams-group"><h2>${esc(CATEGORY_TITLES[cat] ?? cat)}</h2><ul class="teams-grid">${list
+        .map((t) => `<li><a href="team.html?team=${esc(t.teamcode)}"><strong>${esc(teamLabel(t.teamnaam))}</strong><span>${esc([t.klassepoule, t.speeldag].filter(Boolean).join(" · "))}</span></a></li>`)
+        .join("")}</ul></section>`,
+    )
+    .join("");
+}
+
+async function teamSponsors(code) {
+  const query = new URLSearchParams({ query: TEAM_SPONSORS_QUERY, $code: JSON.stringify(String(code)), perspective: "published" });
+  const response = await fetch(`${SANITY_QUERY_URL}?${query}`);
+  if (!response.ok) throw new Error(`Sanity: ${response.status}`);
+  const { result } = await response.json();
+  return result?.sponsoren?.filter(Boolean) ?? [];
+}
+
+function renderSponsors(sponsors) {
+  const target = document.querySelector("[data-team-sponsors]");
+  if (!target) return;
+  const safe = (url) => (/^https:\/\//.test(url ?? "") ? url : null);
+  const tiles = sponsors
+    .map((sp) => {
+      const mark = safe(sp.logo) ? `<img src="${esc(sp.logo)}?h=120&fit=max&auto=format" alt="${esc(sp.naam)}" loading="lazy">` : `<span>${esc(sp.naam)}</span>`;
+      return `<li>${safe(sp.website) ? `<a href="${esc(sp.website)}">${mark}</a>` : mark}</li>`;
+    })
+    .join("");
+  target.innerHTML = `<ul class="team-sponsors">${tiles}<li class="team-sponsors__cta"><a href="${SPONSOR_INFO_URL}">${sponsors.length ? "Ook sponsor worden?" : "Sponsor van dit team worden?"}</a></li></ul>`;
+}
+
+function renderResultsCollapsed(target, results) {
+  if (!target) return;
+  const sorted = [...results].sort((a, b) => String(b.wedstrijddatum).localeCompare(String(a.wedstrijddatum)));
+  const recent = sorted.slice(0, RECENT_RESULTS);
+  const older = sorted.slice(RECENT_RESULTS);
+  target.innerHTML = `<div data-recent></div>${older.length ? `<details class="more"><summary>Alle uitslagen dit seizoen (${sorted.length})</summary><div data-older></div></details>` : ""}`;
+  const options = { withScore: true, newestFirst: true, linkTeam: false };
+  renderDays(target.querySelector("[data-recent]"), recent, options);
+  if (older.length) renderDays(target.querySelector("[data-older]"), older, options);
+}
+
 async function teamPage() {
   const requested = new URLSearchParams(location.search).get("team");
-  const code = /^\d+$/.test(requested ?? "") ? requested : DEFAULT_TEAM;
   const teams = uniqueTeams(await sportlink("teams"));
-  const team = teams.find((t) => String(t.teamcode) === code) ?? teams.find((t) => String(t.teamcode) === DEFAULT_TEAM);
-  if (!team) throw new Error("Team niet gevonden");
+  const team = /^\d+$/.test(requested ?? "") ? teams.find((t) => String(t.teamcode) === requested) : null;
+  if (!team) {
+    document.body.classList.add("is-overview");
+    renderOverview(teams);
+    return;
+  }
   renderTeamSelect(teams, String(team.teamcode));
   document.querySelector("[data-team-name]").textContent = teamLabel(team.teamnaam);
   document.querySelector("[data-team-meta]").textContent = [team.klassepoule, team.speeldag].filter(Boolean).join(" · ");
@@ -140,8 +195,14 @@ async function teamPage() {
     team.poulecode ? sportlink("poulestand", { poulecode: team.poulecode }) : Promise.resolve([]),
   ]);
   renderDays(document.querySelector("[data-program]"), program, { linkTeam: false });
-  renderDays(document.querySelector("[data-results]"), results, { withScore: true, newestFirst: true, linkTeam: false });
+  renderResultsCollapsed(document.querySelector("[data-results]"), results);
   renderStanding(standing);
+  teamSponsors(team.teamcode)
+    .then(renderSponsors)
+    .catch((error) => {
+      console.error("Teamsponsoren niet geladen:", error);
+      renderSponsors([]);
+    });
 }
 
 function showError(error) {
