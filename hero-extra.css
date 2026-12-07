@@ -28,3 +28,12 @@
   .hero-sponsors { flex-wrap: wrap; }
   .hero-sponsors__partner { padding-left: 0; border-left: 0; width: 100%; justify-content: space-between; }
 }
+.hero-sponsors__partner .hero-sponsors__logos a { width: 6.4rem; padding: 0; background: none; box-shadow: none; border-radius: .55rem; }
+@media (max-width: 760px) { .hero-sponsors__partner .hero-sponsors__logos a { width: 5.2rem; } }
+@media (max-width: 760px) {
+  .hero-sponsors { flex-wrap: nowrap; justify-content: center; gap: .4rem; padding: .4rem; }
+  .hero-sponsors__label { display: none; }
+  .hero-sponsors__logos { gap: .4rem; }
+  .hero-sponsors__partner { width: auto; padding-left: .4rem; border-left: 1px solid rgba(255, 255, 255, .3); }
+  .hero-sponsors__logos a, .hero-sponsors__partner .hero-sponsors__logos a { width: 5.4rem; height: 2.7rem; }
+}
