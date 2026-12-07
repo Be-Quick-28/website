@@ -97,7 +97,8 @@ function cellHtml(value) {
   const text = typeof value === "string" ? value : value?.tekst ?? "";
   const raw = typeof value === "object" && value?.link ? value.link : AUTO_LINK.test(text) ? (text.includes("@") && !text.startsWith("http") ? `mailto:${text}` : text) : "";
   const href = safeHref(raw);
-  return href ? `<a ${linkAttrs(href)}>${esc(text)}</a>` : esc(text);
+  const label = esc(text).replace("@", "@<wbr>");
+  return href ? `<a ${linkAttrs(href)}>${label}</a>` : label;
 }
 
 const cellText = (value) => (typeof value === "string" ? value : value?.tekst ?? "");

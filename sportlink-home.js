@@ -27,7 +27,7 @@ function renderHome(matches, cancelled) {
     ? picked
         .map((m) => {
           const where = placeInfo(m);
-          return `<li><span class="home__team">${esc(teamLabel(ownTeam(m)))}</span><strong>Be Quick '28 <i>tegen</i> ${esc(opponent(m))}</strong><time datetime="${esc(m.wedstrijddatum)}">${esc(kickoff(m))}</time>${where ? `<small class="home__where">${esc(where)}</small>` : ""}</li>`;
+          return `<li><span class="home__team">${esc(teamLabel(ownTeam(m)))}</span><strong>Be Quick '28 - ${esc(opponent(m))}</strong><time datetime="${esc(m.wedstrijddatum)}">${esc(kickoff(m))}</time>${where ? `<small class="home__where">${esc(where)}</small>` : ""}</li>`;
         })
         .join("")
     : `<li class="home__empty">Geen thuiswedstrijden in de komende twee weken.</li>`;
@@ -45,7 +45,7 @@ function renderResults(results) {
   const played = headlineFirst(results.filter((r) => matchScore(r))).slice(0, RESULTS_COUNT);
   if (!played.length) return;
   target.innerHTML = played
-    .map((r) => `<li><span>${esc(r.thuisteam)} <i>-</i> ${esc(r.uitteam)}</span><b class="sc-nums">${esc(matchScore(r))}</b></li>`)
+    .map((r) => `<li><strong>${esc(r.thuisteam)} - ${esc(r.uitteam)}</strong><span class="sc-nums">${esc(matchScore(r))}</span></li>`)
     .join("");
   const note = target.parentElement.querySelector(".trio__note");
   if (note) note.innerHTML = `<a href="${MATCHES_PAGE}#uitslagen">Alle uitslagen</a> · <a href="team.html">Standen per team</a>`;

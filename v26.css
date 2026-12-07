@@ -3,3 +3,5 @@
 .home__empty { color: var(--paper-soft); font-size: var(--sc-t-xs); }
 .home__alert { display: inline-block; margin-right: var(--sc-2); padding: 1px 8px; border-radius: 99px; background: var(--sc-accent); color: #fff !important; font-weight: 600; text-decoration: none; }
 .home, .trio__scores { hyphens: manual; }
+.trio__scores li strong { font-family: var(--sc-font-display); font-weight: 780; font-size: var(--sc-t-sm); }
+.trio__scores li .sc-nums { font-size: var(--sc-t-sm); font-weight: 400; white-space: nowrap; }
