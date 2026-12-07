@@ -156,7 +156,7 @@ const WALL_INTERVAL_MS = 5000;
 const WALL_FADE_MS = 600;
 const TIER_LEVELS = ["goud", "zilver", "brons", "website", "overig"];
 const LEVEL_ORDER = ["hoofd", ...TIER_LEVELS];
-const SPONSOR_INFO_URL = "https://www.bequick28.nl/club/sponsoring/sponsorinfo/";
+const SPONSOR_INFO_URL = "pagina.html?p=sponsor-worden";
 let wallTimer;
 
 const logoUrl = (logo, height) => (logo?.asset?.url ? `${logo.asset.url}?h=${height}&fit=max&auto=format` : "");

@@ -7,7 +7,7 @@ const TEAM_RESULT_DAYS = 220;
 const TEAM_RESULT_WEEK_OFFSET = -30;
 const RECENT_RESULTS = 3;
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
-const SPONSOR_INFO_URL = "https://www.bequick28.nl/club/sponsoring/sponsorinfo/";
+const SPONSOR_INFO_URL = "pagina.html?p=sponsor-worden";
 const TEAM_SPONSORS_QUERY = `*[_type == "team" && sportlinkTeamcode == $code][0]{sponsoren[]->{naam, website, "logo": logo.asset->url}}`;
 const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8"];
 
