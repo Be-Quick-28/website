@@ -194,3 +194,11 @@ body:not(.is-overview) .team-kicker { display: none; }
   .info-img--logo { height: 4.5rem; min-width: 0; flex: 1 1 40%; }
 }
 .info-gallery .info-img img, .info-img--small img { object-position: center 22%; }
+.info-facts { margin: 0 0 var(--sc-5); border: 1px solid var(--sc-hairline); border-radius: 10px; overflow: hidden; background: #fff; max-width: 40rem; }
+.info-facts > div { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: var(--sc-4); padding: 9px var(--sc-4); font-size: var(--sc-t-sm); }
+.info-facts > div + div { border-top: 1px solid var(--sc-hairline); }
+.info-facts > div:nth-child(odd) { background: var(--paper); }
+.info-facts dt { color: var(--paper-soft); font-weight: 600; }
+.info-facts dd { margin: 0; overflow-wrap: anywhere; }
+.info-text h4 + .info-facts, .info-text h3 + .info-facts { margin-top: var(--sc-2); }
+@media (max-width: 700px) { .info-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }

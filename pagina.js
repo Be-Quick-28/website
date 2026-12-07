@@ -5,6 +5,7 @@ const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/que
 const IMAGE_WIDTH = 1200;
 const SMALL_PHOTO = 420;
 const UPSCALE = 1.5;
+const PORTRAIT_RATIO = 1.1;
 const EMBED_HOSTS = ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "www.google.com", "calendar.google.com", "maps.google.com"];
 const MENU_ORDER = ["Wedstrijden", "Lid worden", "Club", "Sponsoren", "Contact", "Footer"];
 const EXTRA_LINKS = {
@@ -14,7 +15,7 @@ const EXTRA_LINKS = {
 
 const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
   titel, ontbreekt, weergave, menu,
-  onderdelen[]{titel, anker, bron, inhoud[]{..., _type == "image" => {"url": asset->url, "w": asset->metadata.dimensions.width}}},
+  onderdelen[]{titel, anker, bron, inhoud[]{..., _type == "image" => {"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height}}},
   "zusjes": *[_type == "infopagina" && menu == ^.menu] | order(volgorde asc){titel, "slug": slug.current}
 }`;
 const INDEX_QUERY = `*[_type == "infopagina" && menu != "Niet in menu"] | order(volgorde asc){titel, menu, ontbreekt, "slug": slug.current}`;
@@ -64,7 +65,8 @@ const kindOf = (block) => (block._type === "icoon" ? "icoon" : block.weergave ||
 function renderImage(image, kind, single) {
   if (!image.url) return "";
   const natural = image.w ?? IMAGE_WIDTH;
-  const small = kind === "foto" && single && natural < SMALL_PHOTO;
+  const isPortrait = (image.h ?? 0) > natural * PORTRAIT_RATIO;
+  const small = kind === "foto" && single && (natural < SMALL_PHOTO || isPortrait);
   const width = kind === "foto" ? Math.min(Math.round(natural * UPSCALE), IMAGE_WIDTH) : Math.min(natural, IMAGE_WIDTH);
   const style = kind === "logo" ? "" : ` style="max-width:min(100%, ${width}px)"`;
   const img = `<img src="${esc(image.url)}?w=${IMAGE_WIDTH}&auto=format" alt="${esc(image.alt)}" loading="lazy"${style}>`;
@@ -89,15 +91,30 @@ function renderGroup(group) {
   return html;
 }
 
+const AUTO_LINK = /^(\S+@\S+\.\w+|https?:\/\/\S+|www\.\S+)$/i;
+
+function cellHtml(value) {
+  const text = typeof value === "string" ? value : value?.tekst ?? "";
+  const raw = typeof value === "object" && value?.link ? value.link : AUTO_LINK.test(text) ? (text.includes("@") && !text.startsWith("http") ? `mailto:${text}` : text) : "";
+  const href = safeHref(raw);
+  return href ? `<a ${linkAttrs(href)}>${esc(text)}</a>` : esc(text);
+}
+
+const cellText = (value) => (typeof value === "string" ? value : value?.tekst ?? "");
+
 function renderTable(table) {
-  const rows = table.rijen ?? [];
+  const rows = (table.rijen ?? []).map((r) => r.cellen ?? []).filter((cells) => cells.some((c) => cellText(c)));
   if (!rows.length) return "";
-  const cell = (tag, text) => `<${tag}>${esc(text)}</${tag}>`;
+  const columns = Math.max(...rows.map((r) => r.length));
   const [first, ...rest] = rows;
-  const hasHead = rest.length > 1 && (!first.cellen[0] || first.cellen.length >= 4);
-  const head = hasHead ? `<thead><tr>${first.cellen.map((c) => cell("th", c)).join("")}</tr></thead>` : "";
-  const body = (head ? rest : rows).map((r) => `<tr>${r.cellen.map((c) => cell("td", c)).join("")}</tr>`).join("");
-  const wide = rows.some((r) => r.cellen.length >= 3) ? " info-table--wide" : "";
+  const hasHead = rest.length > 1 && (!cellText(first[0]) || columns >= 4);
+  const tag = (name, value) => `<${name}>${cellHtml(value)}</${name}>`;
+  if (columns === 2 && !hasHead) {
+    return `<dl class="info-facts">${rows.map((r) => `<div><dt>${cellHtml(r[0])}</dt><dd>${cellHtml(r[1])}</dd></div>`).join("")}</dl>`;
+  }
+  const head = hasHead ? `<thead><tr>${first.map((c) => tag("th", c)).join("")}</tr></thead>` : "";
+  const body = (hasHead ? rest : rows).map((r) => `<tr>${r.map((c) => tag("td", c)).join("")}</tr>`).join("");
+  const wide = columns >= 3 ? " info-table--wide" : "";
   return `<div class="info-table${wide}"><table>${head}<tbody>${body}</tbody></table></div>`;
 }
 
