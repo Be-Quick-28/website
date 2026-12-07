@@ -215,3 +215,9 @@ body:not(.is-overview) .team-kicker { display: none; }
 .filter[hidden] { display: none; }
 .filter--phases { flex-wrap: wrap; }
 .filter--phases small { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-left: .3rem; padding: .05rem .35rem; border-radius: 99px; background: var(--sc-accent); color: #fff; }
+
+.team-detail { align-items: stretch; }
+.team-detail > div { display: flex; flex-direction: column; }
+.team-detail > div > .block:last-child { flex: 1; }
+.team-detail.is-measuring { align-items: start; }
+.team-detail.is-measuring > div > .block:last-child { flex: none; }

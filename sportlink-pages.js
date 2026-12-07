@@ -6,6 +6,8 @@ const TEAM_PROGRAM_DAYS = 90;
 const TEAM_RESULT_DAYS = 220;
 const TEAM_RESULT_WEEK_OFFSET = -30;
 const RECENT_RESULTS = 3;
+const RESIZE_DELAY = 150;
+const MIN_PROGRAM = 2;
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const SPONSOR_INFO_URL = "pagina.html?p=sponsor-worden";
 const TEAM_SPONSORS_QUERY = `{
@@ -128,7 +130,7 @@ function currentIndex(competitions, standings) {
   return started.at(-1) ?? regular[0] ?? 0;
 }
 
-function renderPhases(competitions, standings, team) {
+function renderPhases(competitions, standings, team, onChange) {
   const tabs = document.querySelector("[data-phase-tabs]");
   const show = (index) => {
     const chosen = competitions[index];
@@ -140,7 +142,10 @@ function renderPhases(competitions, standings, team) {
   if (tabs && competitions.length > 1) {
     tabs.innerHTML = competitions.map((c, i) => `<button type="button" data-phase="${i}">${esc(phaseLabel(c))}${i === start ? " <small>nu</small>" : ""}</button>`).join("");
     tabs.hidden = false;
-    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.phase))));
+    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      show(Number(b.dataset.phase));
+      onChange?.();
+    }));
   }
   show(start);
 }
@@ -220,16 +225,67 @@ function renderSponsors(sponsors) {
   target.innerHTML = `<ul class="team-sponsors">${tiles}<li class="team-sponsors__cta"><a href="${SPONSOR_INFO_URL}">${sponsors.some((sp) => !sp.rol) ? "Ook sponsor worden?" : "Sponsor van dit team worden?"}</a></li></ul>`;
 }
 
-function renderResultsCollapsed(target, results) {
+function renderCollapsed(target, matches, count, { newestFirst, label }) {
   if (!target) return;
-  const sorted = [...results].sort((a, b) => String(b.wedstrijddatum).localeCompare(String(a.wedstrijddatum)));
-  const recent = sorted.slice(0, RECENT_RESULTS);
-  const older = sorted.slice(RECENT_RESULTS);
-  target.innerHTML = `<div data-recent></div>${older.length ? `<details class="more"><summary>Alle uitslagen dit seizoen (${sorted.length})</summary><div data-older></div></details>` : ""}`;
-  const options = { withScore: true, newestFirst: true, linkTeam: false };
-  renderDays(target.querySelector("[data-recent]"), recent, options);
-  if (older.length) renderDays(target.querySelector("[data-older]"), older, options);
+  if (!matches.length) {
+    renderDays(target, matches, {});
+    return;
+  }
+  const sorted = [...matches].sort((a, b) => (newestFirst ? -1 : 1) * String(a.wedstrijddatum).localeCompare(String(b.wedstrijddatum)));
+  const shown = sorted.slice(0, count);
+  const rest = sorted.slice(count);
+  target.innerHTML = `<div data-shown></div>${rest.length ? `<details class="more"><summary>${esc(label)} (${sorted.length})</summary><div data-rest></div></details>` : ""}`;
+  const options = { withScore: newestFirst, newestFirst, linkTeam: false };
+  renderDays(target.querySelector("[data-shown]"), shown, options);
+  if (rest.length) renderDays(target.querySelector("[data-rest]"), rest, options);
 }
+
+const PROGRAM_LABEL = { newestFirst: false, label: "Volledig programma" };
+const RESULTS_LABEL = { newestFirst: true, label: "Alle uitslagen dit seizoen" };
+const isTwoColumns = (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length > 1;
+
+function fitResults(program, results) {
+  const grid = document.querySelector(".team-detail");
+  const programBox = document.querySelector("[data-program]");
+  const resultsBox = document.querySelector("[data-results]");
+  if (!grid || !programBox || !resultsBox) return;
+  const [left, right] = grid.children;
+  const height = (column) => [...column.children].reduce((sum, block) => sum + block.scrollHeight, 0);
+  const counts = { program: Math.min(MIN_PROGRAM, program.length), results: Math.min(RECENT_RESULTS, results.length) };
+  const draw = () => {
+    renderCollapsed(programBox, program, counts.program, PROGRAM_LABEL);
+    renderCollapsed(resultsBox, results, counts.results, RESULTS_LABEL);
+  };
+  grid.classList.add("is-measuring");
+  draw();
+  if (isTwoColumns(grid)) {
+    const grow = (key, total) => {
+      while (counts[key] < total) {
+        counts[key] += 1;
+        draw();
+        if (height(right) > height(left)) {
+          counts[key] -= 1;
+          draw();
+          return false;
+        }
+      }
+      return true;
+    };
+    if (grow("results", results.length)) grow("program", program.length);
+  }
+  grid.classList.remove("is-measuring");
+}
+
+function watchFit(program, results) {
+  let timer;
+  const refit = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fitResults(program, results), RESIZE_DELAY);
+  };
+  addEventListener("resize", refit);
+  return refit;
+}
+
 
 async function teamPage() {
   const requested = new URLSearchParams(location.search).get("team");
@@ -251,16 +307,17 @@ async function teamPage() {
     sportlink("uitslagen", { teamcode: team.teamcode, aantaldagen: TEAM_RESULT_DAYS, weekoffset: TEAM_RESULT_WEEK_OFFSET, eigenwedstrijden: "JA" }),
     Promise.all(competitions.map((c) => sportlink("poulestand", { poulecode: c.poulecode }).catch(() => []))),
   ]);
-  renderDays(document.querySelector("[data-program]"), program, { linkTeam: false });
-  renderResultsCollapsed(document.querySelector("[data-results]"), results);
-  if (competitions.length) renderPhases(competitions, standings, team);
+  if (competitions.length) renderPhases(competitions, standings, team, () => fitResults(program, results));
   else renderStanding([]);
+  fitResults(program, results);
+  const refit = watchFit(program, results);
   teamSponsors(team.teamcode, !ADULT_CATEGORY.test(team.leeftijdscategorie || "Overig"))
     .then(renderSponsors)
     .catch((error) => {
       console.error("Teamsponsoren niet geladen:", error);
       renderSponsors([]);
-    });
+    })
+    .finally(refit);
 }
 
 function showError(error) {
