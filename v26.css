@@ -1,0 +1,5 @@
+/* v2.6: Sportlink op de voorpagina */
+.home__where { display: block; font-size: var(--sc-t-xs); color: var(--paper-soft); }
+.home__empty { color: var(--paper-soft); font-size: var(--sc-t-xs); }
+.home__alert { display: inline-block; margin-right: var(--sc-2); padding: 1px 8px; border-radius: 99px; background: var(--sc-accent); color: #fff !important; font-weight: 600; text-decoration: none; }
+.home, .trio__scores { hyphens: manual; }

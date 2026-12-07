@@ -371,8 +371,10 @@ function render(content) {
   renderNewsGrid(content.news);
   trimNewsGrid();
   renderAgenda(content.agenda);
-  renderHomeMatches(content.home);
-  renderResults(content.results);
+  if (document.documentElement.dataset.sportlink !== "ok") {
+    renderHomeMatches(content.home);
+    renderResults(content.results);
+  }
   renderNotice(content.page);
   renderSpotlight(content.page);
   renderMemberLinks(content.page?.snelkoppelingen);

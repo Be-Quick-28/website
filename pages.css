@@ -1,0 +1,56 @@
+/* Subpagina's: wedstrijden en teams */
+.page { background: var(--paper); color: var(--paper-ink); padding-top: 7.5rem; min-height: 100vh; }
+.page > .sc-wrap { max-width: 72rem; padding-bottom: var(--sc-section); }
+.page-top { position: fixed; }
+.nav__links a[aria-current="page"] { color: var(--sc-accent); }
+.page__head { margin-bottom: var(--sc-7); }
+.page__head .sc-body { max-width: 40rem; color: var(--paper-soft); margin-top: var(--sc-3); }
+.page__kicker { font-size: var(--sc-t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-accent); margin: 0 0 var(--sc-2); }
+.block { background: #fff; border-radius: 6px; border-top: 4px solid var(--sc-accent); padding: var(--sc-5) var(--sc-6); margin-bottom: var(--sc-6); box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); }
+.block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sc-3); margin-bottom: var(--sc-4); }
+.block__head .sc-display--md { font-size: var(--sc-t-lg); }
+.filter { display: inline-flex; border: 1px solid var(--sc-hairline); border-radius: 99px; overflow: hidden; }
+.filter button { font: inherit; font-size: var(--sc-t-xs); font-weight: 600; padding: 6px 14px; border: 0; background: transparent; color: var(--paper-ink); cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--paper-ink); color: #fff; }
+.day + .day { margin-top: var(--sc-5); }
+.day h3 { font-size: var(--sc-t-sm); font-weight: 700; margin: 0 0 var(--sc-2); color: var(--paper-soft); }
+.fixtures { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sc-hairline); }
+.fixture { display: grid; grid-template-columns: 3.5rem 7rem minmax(0, 1.6fr) minmax(0, 1fr) 4rem; gap: var(--sc-3); align-items: baseline; padding: var(--sc-3) 0; border-bottom: 1px solid var(--sc-hairline); font-size: var(--sc-t-sm); }
+.fixture__time { font-weight: 700; }
+.fixture__team a, .fixture__team { font-weight: 700; color: var(--sc-accent); text-decoration: none; }
+.fixture__team a:hover { text-decoration: underline; }
+.fixture__match i { font-style: normal; color: var(--paper-soft); }
+.fixture__where { font-size: var(--sc-t-xs); color: var(--paper-soft); }
+.fixture--home .fixture__where { color: var(--paper-ink); font-weight: 600; }
+.fixture__end { text-align: right; }
+.fixture__end b { font-family: var(--sc-font-display); font-size: var(--sc-t-base); }
+.tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.tag--off { background: #fbebeb; color: #b3261e; }
+.sl-empty { color: var(--paper-soft); font-size: var(--sc-t-sm); margin: 0; }
+.team-pick { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sc-4); }
+.team-pick__select { display: grid; gap: 4px; font-size: var(--sc-t-xs); font-weight: 600; color: var(--paper-soft); }
+.team-pick__select select { font: inherit; font-size: var(--sc-t-sm); color: var(--paper-ink); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--sc-hairline); background: #fff; min-width: 14rem; }
+.team-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sc-6); align-items: start; }
+.team-grid .fixture { grid-template-columns: 3.5rem minmax(0, 1.6fr) minmax(0, 1fr) 3.5rem; }
+.team-grid .fixture__team { display: none; }
+.standing { width: 100%; border-collapse: collapse; font-size: var(--sc-t-sm); }
+.standing th, .standing td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--sc-hairline); }
+.standing thead th { font-size: var(--sc-t-xs); color: var(--paper-soft); font-weight: 600; }
+.standing tbody th { text-align: left; font-weight: 500; }
+.standing thead th:nth-child(2) { text-align: left; }
+.standing tr.is-own { background: #fff1ef; }
+.standing tr.is-own th, .standing tr.is-own td { font-weight: 700; color: var(--sc-accent); }
+@media (max-width: 900px) {
+  .team-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .page { padding-top: 6rem; }
+  .block { padding: var(--sc-4); }
+  .fixture, .team-grid .fixture { grid-template-columns: 3rem minmax(0, 1fr) auto; row-gap: 2px; }
+  .fixture__team { grid-column: 2; }
+  .fixture__match { grid-column: 2; }
+  .fixture__where { grid-column: 2; }
+  .fixture__end { grid-column: 3; grid-row: 1; }
+  .team-grid .fixture__match { grid-row: 1; }
+  .standing th:nth-child(4), .standing td:nth-child(4), .standing th:nth-child(5), .standing td:nth-child(5), .standing th:nth-child(6), .standing td:nth-child(6) { display: none; }
+}
