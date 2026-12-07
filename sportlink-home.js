@@ -1,4 +1,4 @@
-import { esc, headlineFirst, isCancelled, kickoff, opponent, ownScore, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js";
+import { esc, headlineFirst, isCancelled, kickoff, opponent, ownScore, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js?v=2";
 
 const HOME_COUNT = 3;
 const RESULTS_COUNT = 3;

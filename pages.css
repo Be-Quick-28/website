@@ -205,3 +205,9 @@ body:not(.is-overview) .team-kicker { display: none; }
 
 .team-sponsors__kleding { flex-direction: column; gap: .35rem; }
 .team-sponsors__rol { font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: .04em; color: var(--paper-soft); }
+
+.fixture__rooms { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .4rem; font-weight: 400; }
+.fixture__rooms-label { font-size: var(--sc-t-xs); color: var(--paper-soft); margin-right: .1rem; }
+.room { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .45rem .12rem .14rem; border-radius: 999px; background: rgba(0, 0, 0, .05); font-size: var(--sc-t-xs); color: var(--paper-ink); white-space: nowrap; }
+.room b { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 .3rem; border-radius: 999px; background: var(--sc-accent); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fixture__rooms .room:nth-child(2) b { background: var(--paper-ink); }

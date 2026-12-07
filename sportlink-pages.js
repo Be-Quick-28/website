@@ -1,4 +1,4 @@
-import { esc, isCancelled, kickoff, opponent, ownScore, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js";
+import { dressingRooms, esc, fieldName, isCancelled, kickoff, opponent, ownScore, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=2";
 
 const PROGRAM_DAYS = 7;
 const RESULT_DAYS = 7;
@@ -32,18 +32,25 @@ function groupByDay(matches) {
   }, {});
 }
 
+function roomsHtml(rooms) {
+  if (!rooms.length) return "";
+  const chips = rooms.map((r) => `<span class="room"><b>${esc(r.nr)}</b>${esc(r.wie)}</span>`).join("");
+  return `<span class="fixture__rooms" aria-label="Kleedkamers" title="Kleedkamers">${chips}</span>`;
+}
+
 function matchRow(m, { withScore = false, linkTeam = true } = {}) {
   const team = teamLabel(ownTeam(m));
   const teamCell = linkTeam ? `<a href="team.html?team=${esc(ownTeamCode(m))}">${esc(team)}</a>` : esc(team);
   const home = isOwnName(m.thuisteam);
   const score = withScore ? ownScore(m) : null;
   const status = isCancelled(m) ? `<span class="tag tag--off">Afgelast</span>` : "";
-  const where = home ? placeInfo(m) : m.accommodatie ? `Uit · ${m.accommodatie}` : "Uit";
+  const where = home ? fieldName(m) : m.accommodatie ? `Uit · ${m.accommodatie}` : "Uit";
+  const rooms = home && !withScore ? roomsHtml(dressingRooms(m)) : "";
   return `<li class="fixture${home ? " fixture--home" : ""}">
     <span class="fixture__time sc-nums">${esc(timeOf(m))}</span>
     <span class="fixture__team">${teamCell}</span>
     <span class="fixture__match">${esc(m.thuisteam)} <i>-</i> ${esc(m.uitteam)}</span>
-    <span class="fixture__where">${esc(where)}${!withScore && refereeName(m) ? `<span class="fixture__ref">Scheidsrechter: ${esc(refereeName(m))}</span>` : ""}</span>
+    <span class="fixture__where">${esc(where)}${rooms}${!withScore && refereeName(m) ? `<span class="fixture__ref">Scheidsrechter: ${esc(refereeName(m))}</span>` : ""}</span>
     <span class="fixture__end">${score ? `<b class="sc-nums">${esc(score)}</b>` : status}</span>
   </li>`;
 }

@@ -50,11 +50,29 @@ export function kickoff(match, options = { weekday: "short", day: "numeric", mon
   return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${time.replace(":", ".")} uur`;
 }
 
+const refereeRoom = (value) => String(value ?? "").split(" - ").pop().trim();
+
+export function dressingRooms(match) {
+  if (!isOwn(match.thuisteam)) return [];
+  return [
+    { wie: "Be Quick", nr: match.kleedkamerthuisteam },
+    { wie: "Gasten", nr: match.kleedkameruitteam },
+    { wie: "Scheids", nr: refereeRoom(match.kleedkamerscheidsrechter) },
+  ].filter((room) => room.nr);
+}
+
 export function placeInfo(match) {
-  return [match.veld && match.veld.replace(/^veld/i, "Veld"), match.kleedkamerthuisteam && `kleedkamer ${match.kleedkamerthuisteam}`]
+  const [own, guest] = [match.kleedkamerthuisteam, match.kleedkameruitteam];
+  return [
+    match.veld && match.veld.replace(/^veld/i, "Veld"),
+    own && `Kleedkamer ${own}`,
+    guest && `gasten ${guest}`,
+  ]
     .filter(Boolean)
     .join(" · ");
 }
+
+export const fieldName = (match) => [match.veld && match.veld.replace(/^veld/i, "Veld"), match.kleedkamerthuisteam && "kleedkamers"].filter(Boolean).join(" · ");
 
 export function headlineFirst(matches) {
   const rank = (match) => {
