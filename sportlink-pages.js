@@ -1,4 +1,4 @@
-import { dressingRooms, esc, fieldName, isCancelled, kickoff, opponent, ownScore, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=2";
+import { dressingRooms, esc, fieldName, isCancelled, kickoff, matchScore, opponent, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=3";
 
 const PROGRAM_DAYS = 7;
 const RESULT_DAYS = 7;
@@ -44,7 +44,7 @@ function matchRow(m, { withScore = false, linkTeam = true } = {}) {
   const team = teamLabel(ownTeam(m));
   const teamCell = linkTeam ? `<a href="team.html?team=${esc(ownTeamCode(m))}">${esc(team)}</a>` : esc(team);
   const home = isOwnName(m.thuisteam);
-  const score = withScore ? ownScore(m) : null;
+  const score = withScore ? matchScore(m) : null;
   const status = isCancelled(m) ? `<span class="tag tag--off">Afgelast</span>` : "";
   const where = home ? fieldName(m) : m.accommodatie ? `Uit · ${m.accommodatie}` : "Uit";
   const rooms = home && !withScore ? roomsHtml(dressingRooms(m)) : "";

@@ -35,6 +35,11 @@ export function teamLabel(name) {
 export const ownTeam = (match) => (isOwn(match.thuisteam) ? match.thuisteam : match.uitteam);
 export const opponent = (match) => (isOwn(match.thuisteam) ? match.uitteam : match.thuisteam);
 
+export function matchScore(match) {
+  const parts = String(match.uitslag ?? "").match(/(\d+)\s*-\s*(\d+)/);
+  return parts ? `${parts[1]}-${parts[2]}` : null;
+}
+
 export function ownScore(match) {
   const parts = String(match.uitslag ?? "").match(/(\d+)\s*-\s*(\d+)/);
   if (!parts) return null;

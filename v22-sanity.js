@@ -23,7 +23,7 @@ const QUERY = `{
   "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},
-  "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
+  "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, locatie, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
     openingsplaatjes[]{tekst, foto${IMAGE}},
@@ -122,7 +122,13 @@ function renderResults(results) {
   if (!target || !results?.length) return;
   target.innerHTML = results
     .map(
-      (r) => `<li><span>${esc(r.team)} <i>tegen</i> ${esc(r.tegenstander)}</span><b class="sc-nums">${esc(r.doelpuntenBeQuick)}-${esc(r.doelpuntenTegenstander)}</b></li>`,
+      (r) => {
+        const own = `Be Quick '28 ${r.team ?? ""}`.trim();
+        const away = r.locatie === "uit";
+        const [home, guest] = away ? [r.tegenstander, own] : [own, r.tegenstander];
+        const score = away ? `${r.doelpuntenTegenstander}-${r.doelpuntenBeQuick}` : `${r.doelpuntenBeQuick}-${r.doelpuntenTegenstander}`;
+        return `<li><span>${esc(home)} <i>-</i> ${esc(guest)}</span><b class="sc-nums">${esc(score)}</b></li>`;
+      },
     )
     .join("");
 }
@@ -139,7 +145,7 @@ function renderNotice(page) {
   const link = notice.querySelector("a");
   if (text && page.meldingTekst) text.textContent = page.meldingTekst;
   if (link && page.meldingLink) {
-    link.href = safeUrl(page.meldingLink);
+    link.href = SAFE_LINK.test(page.meldingLink) ? page.meldingLink : "#";
     link.textContent = page.meldingLinktekst || "Lees meer";
   }
 }

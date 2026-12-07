@@ -1,4 +1,4 @@
-import { esc, headlineFirst, isCancelled, kickoff, opponent, ownScore, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js?v=2";
+import { esc, headlineFirst, isCancelled, kickoff, matchScore, opponent, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js?v=3";
 
 const HOME_COUNT = 3;
 const RESULTS_COUNT = 3;
@@ -42,10 +42,10 @@ function renderHome(matches, cancelled) {
 function renderResults(results) {
   const target = document.querySelector("[data-results]");
   if (!target) return;
-  const played = headlineFirst(results.filter((r) => ownScore(r))).slice(0, RESULTS_COUNT);
+  const played = headlineFirst(results.filter((r) => matchScore(r))).slice(0, RESULTS_COUNT);
   if (!played.length) return;
   target.innerHTML = played
-    .map((r) => `<li><span>${esc(teamLabel(ownTeam(r)))} <i>tegen</i> ${esc(opponent(r))}</span><b class="sc-nums">${esc(ownScore(r))}</b></li>`)
+    .map((r) => `<li><span>${esc(r.thuisteam)} <i>-</i> ${esc(r.uitteam)}</span><b class="sc-nums">${esc(matchScore(r))}</b></li>`)
     .join("");
   const note = target.parentElement.querySelector(".trio__note");
   if (note) note.innerHTML = `<a href="${MATCHES_PAGE}#uitslagen">Alle uitslagen</a> · <a href="team.html">Standen per team</a>`;
