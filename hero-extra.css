@@ -37,3 +37,17 @@
   .hero-sponsors__partner { width: auto; padding-left: .4rem; border-left: 1px solid rgba(255, 255, 255, .3); }
   .hero-sponsors__logos a, .hero-sponsors__partner .hero-sponsors__logos a { width: 5.4rem; height: 2.7rem; }
 }
+
+/* Sponsorbalk onder de foto, vast aan de onderrand van de hero */
+.cover--v2 { --sponsorbar: 5.2rem; }
+.cover--v2 .hero-rotator { bottom: var(--sponsorbar); }
+.cover--v2 .cover__scrim { bottom: var(--sponsorbar); }
+.cover--v2 .hero-sponsors { left: 0; right: 0; bottom: 0; width: auto; height: var(--sponsorbar); box-sizing: border-box; justify-content: center; gap: 1.2rem; padding: 0 clamp(1rem, 3vw, 2.5rem); border-radius: 0; background: #0b0909; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 3px 0 var(--sc-accent, #e3001b); flex-wrap: nowrap; }
+.cover--v2 .hero-sponsors__label { display: block; color: rgba(255, 255, 255, .7); }
+.cover--v2 .hero-sponsors__logos a { box-shadow: none; }
+@media (max-width: 760px) {
+  .cover--v2 { --sponsorbar: 4rem; }
+  .cover--v2 .hero-sponsors { gap: .5rem; padding: 0 .6rem; }
+  .cover--v2 .hero-sponsors__label { display: none; }
+  .cover--v2 .hero-sponsors__logos a, .cover--v2 .hero-sponsors__partner .hero-sponsors__logos a { width: 5.2rem; height: 2.6rem; }
+}
