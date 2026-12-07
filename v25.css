@@ -91,3 +91,15 @@ main { --sc-maxw: 90rem; }
   .cover--v2 .loose--b { top: 31svh; }
   .cover--v2 .loose--c { top: 45svh; }
 }
+
+/* Vijf blokken: niets buiten de kaders */
+.trio--five .trio__panel, .trio--five .trio__panel > *, .trio--five .dates li > *, .trio--five .home li > * { min-width: 0; }
+.trio--five .trio__panel { overflow-wrap: break-word; hyphens: auto; }
+.trio--five .trio__head { align-items: flex-start; min-height: 2.6rem; }
+.trio--five .trio__head .sc-display--md { white-space: normal; font-size: clamp(0.9rem, 0.35rem + 0.75vw, 1.15rem); line-height: 1.1; }
+.trio--five .trio__head .spread__more, .trio--five .trio__head a { white-space: nowrap; flex-shrink: 0; }
+.trio--five .dates li { grid-template-columns: 2.75rem minmax(0, 1fr); }
+.trio--five .dates time b { display: block; }
+.trio--five .trio__scores li { gap: var(--sc-3); }
+.trio--five .trio__head .sc-display--md { hyphens: none; overflow-wrap: normal; font-size: clamp(0.8rem, 0.05rem + 0.85vw, 1.1rem); }
+@media (max-width: 1299px) { .trio--five .trio__head .sc-display--md { font-size: var(--sc-t-base); } }
