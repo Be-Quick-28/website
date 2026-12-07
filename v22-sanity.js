@@ -1,3 +1,5 @@
+import { icon } from "./iconen.js";
+
 const PROJECT_ID = "19o0pdrn";
 const DATASET = "production";
 const API_VERSION = "2025-02-19";
@@ -25,6 +27,7 @@ const QUERY = `{
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
     openingsplaatjes[]{tekst, foto${IMAGE}},
+    heroKnoppen[]{titel, toevoeging, link, icoon},
     instagramAccount, instagramFeedUrl, socials[]{platform, url, label},
     pupil{naam, toelichting, foto${IMAGE}},
     vrijwilliger{naam, toelichting, foto${IMAGE}},
@@ -165,6 +168,32 @@ const sponsorMark = (s, height, alt = s.naam) =>
   s.logo ? `<img src="${esc(logoUrl(s.logo, height))}" alt="${esc(alt)}" loading="lazy">` : `<span class="tile--text">${esc(s.naam)}</span>`;
 
 const sponsorLink = (s, inner) => (/^https:\/\//.test(s.website ?? "") ? `<a href="${esc(s.website)}">${inner}</a>` : inner);
+
+const HERO_BUTTON_MAX = 4;
+const MOBILE_HERO_BUTTONS = 3;
+const SAFE_LINK = /^(https:\/\/|mailto:|[a-z0-9-]+\.html)/i;
+
+function renderHeroButtons(buttons) {
+  const nav = document.querySelector("[data-hero-cta]");
+  const usable = (buttons ?? []).filter((b) => b?.titel && SAFE_LINK.test(b.link ?? "")).slice(0, HERO_BUTTON_MAX);
+  if (!nav || !usable.length) return;
+  nav.innerHTML = usable.map((b, i) => {
+    const classes = [i === 0 && "is-main", i >= MOBILE_HERO_BUTTONS && "is-extra"].filter(Boolean).join(" ");
+    const external = /^https:/.test(b.link) ? ' target="_blank" rel="noopener"' : "";
+    const extra = b.toevoeging ? ` <small>${esc(b.toevoeging)}</small>` : "";
+    return `<a${classes ? ` class="${classes}"` : ""} href="${esc(b.link)}"${external}>${icon(b.icoon)}${esc(b.titel)}${extra}</a>`;
+  }).join("");
+}
+
+function renderHeroSponsors(sponsors) {
+  const list = document.querySelector("[data-hero-sponsors]");
+  const main = (sponsors ?? []).filter((s) => s.niveau === "hoofd" && s.logo);
+  if (!list || !main.length) return;
+  list.innerHTML = main.map((s) => {
+    const href = /^https:\/\//.test(s.website ?? "") ? `${esc(s.website)}" target="_blank" rel="noopener` : "#sponsoren";
+    return `<a href="${href}"><img src="${esc(logoUrl(s.logo, 320))}" alt="${esc(s.naam)}"></a>`;
+  }).join("");
+}
 
 function renderSponsorMain(main) {
   const card = document.querySelector("[data-sponsor-main]");
@@ -383,6 +412,8 @@ function render(content) {
   renderSocialChips(content.page?.socials);
   renderInstaTeams(content.page?.socials);
   renderSponsorFilm(content.page?.sponsorfilm);
+  renderHeroButtons(content.page?.heroKnoppen);
+  renderHeroSponsors(content.sponsors);
   renderSponsorMain(content.sponsors?.find((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
   renderSponsorPhotos(content.page?.sponsorplekken);

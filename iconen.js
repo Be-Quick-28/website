@@ -17,6 +17,7 @@ const PATHS = {
   gezin: '<circle cx="7" cy="6.5" r="2.3"/><circle cx="17" cy="6.5" r="2.3"/><circle cx="12" cy="12" r="1.8"/><path d="M3.5 20v-4a3.5 3.5 0 0 1 7 0M13.5 16a3.5 3.5 0 0 1 7 0v4M9.5 20v-1.5a2.5 2.5 0 0 1 5 0V20"/>',
   euro: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.2A4.5 4.5 0 0 0 8.5 12a4.5 4.5 0 0 0 7 3.8M7 10.8h6M7 13.2h6"/>',
   laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19l-2-4h-15z"/>',
+  shirt: '<path d="M8 3.5 3 6l1.8 4.2L7 9.3V20.5h10V9.3l2.2.9L21 6l-5-2.5a4 4 0 0 1-8 0z"/>',
   kaart: '<rect x="7.5" y="3.5" width="9" height="13" rx="1.5" transform="rotate(12 12 10)"/><path d="M6 21h12"/>',
 };
 

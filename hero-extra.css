@@ -1,0 +1,22 @@
+.hero-cta { display: flex; flex-wrap: wrap; width: max-content; max-width: calc(100vw - 2.5rem); gap: .6rem; margin-top: .4rem; pointer-events: auto; }
+.hero-cta a { display: inline-flex; align-items: center; gap: .5rem; padding: .62rem .95rem; border-radius: 999px; font-weight: 700; font-size: .92rem; white-space: nowrap; text-decoration: none; color: #fff; background: rgba(20, 16, 15, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); transition: background .2s, transform .2s; }
+.hero-cta a svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.hero-cta a small { font-weight: 500; opacity: .75; font-size: .8rem; }
+.hero-cta a.is-main { background: var(--sc-accent); box-shadow: 0 8px 24px rgba(227, 36, 27, .35); }
+@media (hover: hover) and (pointer: fine) { .hero-cta a:hover { transform: translateY(-2px); background: rgba(20, 16, 15, .75); } .hero-cta a.is-main:hover { background: var(--red-deep); } }
+
+.hero-sponsors { position: absolute; z-index: 6; right: clamp(1rem, 3vw, 2.5rem); bottom: clamp(1rem, 3vh, 2rem); display: flex; align-items: center; gap: .9rem; padding: .6rem .7rem .6rem 1.1rem; border-radius: 1rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); color: #fff; pointer-events: auto; }
+.hero-sponsors__label { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; line-height: 1.25; }
+.hero-sponsors__logos { display: flex; gap: .5rem; }
+.hero-sponsors__logos a { display: grid; place-items: center; width: 8.5rem; height: 3.6rem; padding: .45rem .8rem; border-radius: .7rem; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); overflow: hidden; }
+.hero-sponsors__logos img { width: 100%; height: 100%; object-fit: contain; }
+
+@media (max-width: 760px) {
+  .hero-cta { display: grid; grid-template-columns: 1fr 1fr 1fr; width: calc(100vw - 2.5rem); max-width: none; gap: .4rem; }
+  .hero-cta a { justify-content: center; padding: .62rem .3rem; font-size: .84rem; }
+  .hero-cta a svg { display: none; }
+  .hero-cta a small, .hero-cta a.is-extra { display: none; }
+  .hero-sponsors { left: 1rem; right: auto; width: calc(100vw - 2rem); bottom: .8rem; justify-content: space-between; gap: .5rem; padding: .45rem .45rem .45rem .8rem; }
+  .hero-sponsors__label { font-size: .6rem; }
+  .hero-sponsors__logos a { width: 5.6rem; height: 2.6rem; padding: .3rem .5rem; }
+}
