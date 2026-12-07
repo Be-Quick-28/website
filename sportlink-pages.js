@@ -95,13 +95,54 @@ async function matchesPage() {
   }
 }
 
+const isRegular = (team) => team.competitiesoort === "regulier";
+const byPoule = (a, b) => Number(a.poulecode) - Number(b.poulecode);
+
 function uniqueTeams(teams) {
   const byCode = new Map();
   for (const team of teams) {
     const current = byCode.get(team.teamcode);
-    if (!current || (team.competitiesoort === "regulier" && current.competitiesoort !== "regulier")) byCode.set(team.teamcode, team);
+    const better = !current || (isRegular(team) && (!isRegular(current) || byPoule(team, current) > 0));
+    if (better) byCode.set(team.teamcode, team);
   }
   return [...byCode.values()];
+}
+
+function competitionsOf(teams, teamcode) {
+  const list = teams.filter((t) => String(t.teamcode) === String(teamcode) && t.poulecode);
+  return [...list.filter(isRegular).sort(byPoule), ...list.filter((t) => !isRegular(t)).sort(byPoule)];
+}
+
+function phaseLabel(competition) {
+  const phase = /(\d+)e fase/i.exec(competition.competitienaam ?? "");
+  if (phase) return `${phase[1]}e fase`;
+  if (/beker/i.test(competition.competitiesoort ?? competition.competitienaam ?? "")) return "Beker";
+  return isRegular(competition) ? "Competitie" : competition.competitienaam || "Overig";
+}
+
+const hasPlayed = (rows) => rows.some((r) => Number(r.gespeeldewedstrijden) > 0);
+
+function currentIndex(competitions, standings) {
+  const regular = competitions.map((c, i) => (isRegular(c) ? i : -1)).filter((i) => i >= 0);
+  const started = regular.filter((i) => hasPlayed(standings[i]));
+  return started.at(-1) ?? regular[0] ?? 0;
+}
+
+function renderPhases(competitions, standings, team) {
+  const tabs = document.querySelector("[data-phase-tabs]");
+  const show = (index) => {
+    const chosen = competitions[index];
+    document.querySelector("[data-team-meta]").textContent = [chosen.klassepoule, team.speeldag].filter(Boolean).join(" · ");
+    tabs?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.phase) === index)));
+    renderStanding(standings[index]);
+  };
+  const start = currentIndex(competitions, standings);
+  if (tabs && competitions.length > 1) {
+    tabs.innerHTML = competitions.map((c, i) => `<button type="button" data-phase="${i}">${esc(phaseLabel(c))}${i === start ? " <small>nu</small>" : ""}</button>`).join("");
+    tabs.hidden = false;
+    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.phase))));
+  }
+  show(start);
 }
 
 function renderTeamSelect(teams, selected) {
@@ -192,7 +233,8 @@ function renderResultsCollapsed(target, results) {
 
 async function teamPage() {
   const requested = new URLSearchParams(location.search).get("team");
-  const teams = uniqueTeams(await sportlink("teams"));
+  const allTeams = await sportlink("teams");
+  const teams = uniqueTeams(allTeams);
   const team = /^\d+$/.test(requested ?? "") ? teams.find((t) => String(t.teamcode) === requested) : null;
   if (!team) {
     document.body.classList.add("is-overview");
@@ -203,14 +245,16 @@ async function teamPage() {
   document.querySelector("[data-team-name]").textContent = teamLabel(team.teamnaam);
   document.querySelector("[data-team-meta]").textContent = [team.klassepoule, team.speeldag].filter(Boolean).join(" · ");
   document.title = `${teamLabel(team.teamnaam)} | Be Quick '28`;
-  const [program, results, standing] = await Promise.all([
+  const competitions = competitionsOf(allTeams, team.teamcode);
+  const [program, results, standings] = await Promise.all([
     sportlink("programma", { teamcode: team.teamcode, aantaldagen: TEAM_PROGRAM_DAYS, eigenwedstrijden: "JA" }),
     sportlink("uitslagen", { teamcode: team.teamcode, aantaldagen: TEAM_RESULT_DAYS, weekoffset: TEAM_RESULT_WEEK_OFFSET, eigenwedstrijden: "JA" }),
-    team.poulecode ? sportlink("poulestand", { poulecode: team.poulecode }) : Promise.resolve([]),
+    Promise.all(competitions.map((c) => sportlink("poulestand", { poulecode: c.poulecode }).catch(() => []))),
   ]);
   renderDays(document.querySelector("[data-program]"), program, { linkTeam: false });
   renderResultsCollapsed(document.querySelector("[data-results]"), results);
-  renderStanding(standing);
+  if (competitions.length) renderPhases(competitions, standings, team);
+  else renderStanding([]);
   teamSponsors(team.teamcode, !ADULT_CATEGORY.test(team.leeftijdscategorie || "Overig"))
     .then(renderSponsors)
     .catch((error) => {
