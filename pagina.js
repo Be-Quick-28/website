@@ -1,7 +1,10 @@
 import { esc } from "./sportlink.js";
+import { icon } from "./iconen.js";
 
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const IMAGE_WIDTH = 1200;
+const SMALL_PHOTO = 420;
+const UPSCALE = 1.5;
 const EMBED_HOSTS = ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "www.google.com", "calendar.google.com", "maps.google.com"];
 const MENU_ORDER = ["Wedstrijden", "Lid worden", "Club", "Sponsoren", "Contact", "Footer"];
 const EXTRA_LINKS = {
@@ -56,12 +59,34 @@ function renderSpans(block) {
 
 const TEXT_TAGS = { normal: "p", h2: "h2", h3: "h3", h4: "h4", blockquote: "blockquote" };
 
-function renderImage(image) {
+const kindOf = (block) => (block._type === "icoon" ? "icoon" : block.weergave || "foto");
+
+function renderImage(image, kind, single) {
   if (!image.url) return "";
-  const width = Math.min(image.w ?? IMAGE_WIDTH, IMAGE_WIDTH);
-  const img = `<img src="${esc(image.url)}?w=${IMAGE_WIDTH}&auto=format" alt="${esc(image.alt)}" loading="lazy" style="max-width:min(100%, ${width}px)">`;
+  const natural = image.w ?? IMAGE_WIDTH;
+  const small = kind === "foto" && single && natural < SMALL_PHOTO;
+  const width = kind === "foto" ? Math.min(Math.round(natural * UPSCALE), IMAGE_WIDTH) : Math.min(natural, IMAGE_WIDTH);
+  const style = kind === "logo" ? "" : ` style="max-width:min(100%, ${width}px)"`;
+  const img = `<img src="${esc(image.url)}?w=${IMAGE_WIDTH}&auto=format" alt="${esc(image.alt)}" loading="lazy"${style}>`;
   const href = safeHref(image.link);
-  return `<figure class="info-img">${href ? `<a ${linkAttrs(href)}>${img}</a>` : img}</figure>`;
+  const inner = href
+    ? `<a ${linkAttrs(href)}>${img}</a>`
+    : kind === "logo"
+      ? img
+      : `<button type="button" class="zoom" data-zoom="${esc(image.url)}?w=2000&auto=format" aria-label="Vergroot afbeelding${image.alt ? `: ${esc(image.alt)}` : ""}">${img}</button>`;
+  return `<figure class="info-img info-img--${kind}${small ? " info-img--small" : ""}">${inner}</figure>`;
+}
+
+function renderGroup(group) {
+  const kind = kindOf(group[0]);
+  if (kind === "icoon") {
+    return `<div class="info-icons">${group.map((b) => `<span class="info-icon" title="${esc(b.label)}">${icon(b.naam)}</span>`).join("")}</div>`;
+  }
+  const single = group.length === 1;
+  const html = group.map((b) => renderImage(b, kind, single)).join("");
+  if (kind === "logo") return `<div class="info-logos">${html}</div>`;
+  if (kind === "foto" && group.length > 1) return `<div class="info-gallery${group.length === 2 ? " info-gallery--two" : ""}">${html}</div>`;
+  return html;
 }
 
 function renderTable(table) {
@@ -118,11 +143,12 @@ function renderBlocks(blocks = []) {
     } else if (block._type === "block") {
       const tag = TEXT_TAGS[block.style] ?? "p";
       out.push(`<${tag}>${renderSpans(block)}</${tag}>`);
-    } else if (block._type === "image") {
-      const images = [];
-      while (blocks[i]?._type === "image") images.push(blocks[i++]);
+    } else if (block._type === "image" || block._type === "icoon") {
+      const kind = kindOf(block);
+      const group = [];
+      while ((blocks[i]?._type === "image" || blocks[i]?._type === "icoon") && kindOf(blocks[i]) === kind) group.push(blocks[i++]);
       i -= 1;
-      out.push(images.length > 2 ? `<div class="info-gallery">${images.map(renderImage).join("")}</div>` : images.map(renderImage).join(""));
+      out.push(renderGroup(group));
     } else if (block._type === "tabel") out.push(renderTable(block));
     else if (block._type === "insluiten") out.push(renderEmbed(block));
     else if (block._type === "formulier") out.push(`<p class="info-form">Hier stond op de oude site een formulier${block.omschrijving ? ` (${esc(block.omschrijving)})` : ""}. Dat formulier moet nog opnieuw gebouwd worden.</p>`);
@@ -157,6 +183,37 @@ function renderSideNav(page, slug) {
     .join("")}</ul>${toc}`;
 }
 
+function setupZoom() {
+  const dialog = document.createElement("dialog");
+  dialog.className = "lightbox";
+  dialog.innerHTML = '<img alt=""><button type="button" class="lightbox__prev" aria-label="Vorige">&#8249;</button><button type="button" class="lightbox__next" aria-label="Volgende">&#8250;</button><button type="button" class="lightbox__close" aria-label="Sluiten">&times;</button>';
+  document.body.append(dialog);
+  const img = dialog.querySelector("img");
+  let list = [];
+  let index = 0;
+  const show = (i) => {
+    index = (i + list.length) % list.length;
+    img.src = list[index].dataset.zoom;
+    img.alt = list[index].querySelector("img")?.alt ?? "";
+  };
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-zoom]");
+    if (!button) return;
+    list = [...button.closest(".info-text").querySelectorAll("[data-zoom]")];
+    show(list.indexOf(button));
+    dialog.showModal();
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target.closest(".lightbox__prev")) show(index - 1);
+    else if (event.target.closest(".lightbox__next")) show(index + 1);
+    else dialog.close();
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(index - 1);
+    if (event.key === "ArrowRight") show(index + 1);
+  });
+}
+
 function openFromHash() {
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target?.tagName === "DETAILS") {
@@ -177,6 +234,7 @@ async function renderPage(slug) {
   for (const link of document.querySelectorAll('.nav__links a[href^="pagina.html"]')) {
     if (page.zusjes.some((p) => link.getAttribute("href") === `pagina.html?p=${p.slug}`)) link.setAttribute("aria-current", "page");
   }
+  setupZoom();
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
 }
