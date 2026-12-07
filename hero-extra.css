@@ -20,3 +20,11 @@
   .hero-sponsors__label { font-size: .6rem; }
   .hero-sponsors__logos a { width: 5.6rem; height: 2.6rem; padding: .3rem .5rem; }
 }
+.hero-cta__logo { height: .95rem; width: auto; margin-left: .15rem; filter: brightness(0) invert(1); opacity: .85; }
+.hero-sponsors__partner { display: flex; align-items: center; gap: .9rem; padding-left: .9rem; border-left: 1px solid rgba(255, 255, 255, .3); }
+.hero-sponsors__partner[hidden] { display: none; }
+@media (max-width: 760px) {
+  .hero-cta__logo { display: none; }
+  .hero-sponsors { flex-wrap: wrap; }
+  .hero-sponsors__partner { padding-left: 0; border-left: 0; width: 100%; justify-content: space-between; }
+}

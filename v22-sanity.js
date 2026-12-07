@@ -27,7 +27,8 @@ const QUERY = `{
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
     openingsplaatjes[]{tekst, foto${IMAGE}},
-    heroKnoppen[]{titel, toevoeging, link, icoon},
+    heroKnoppen[]{titel, toevoeging, link, icoon, logo${IMAGE}},
+    partner{label, link, logo${IMAGE}},
     instagramAccount, instagramFeedUrl, socials[]{platform, url, label},
     pupil{naam, toelichting, foto${IMAGE}},
     vrijwilliger{naam, toelichting, foto${IMAGE}},
@@ -180,7 +181,8 @@ function renderHeroButtons(buttons) {
   nav.innerHTML = usable.map((b, i) => {
     const classes = [i === 0 && "is-main", i >= MOBILE_HERO_BUTTONS && "is-extra"].filter(Boolean).join(" ");
     const external = /^https:/.test(b.link) ? ' target="_blank" rel="noopener"' : "";
-    const extra = b.toevoeging ? ` <small>${esc(b.toevoeging)}</small>` : "";
+    const mark = b.logo?.asset?.url ? `<img class="hero-cta__logo" src="${esc(logoUrl(b.logo, 48))}" alt="${esc(b.toevoeging || "")}">` : "";
+    const extra = mark || (b.toevoeging ? ` <small>${esc(b.toevoeging)}</small>` : "");
     return `<a${classes ? ` class="${classes}"` : ""} href="${esc(b.link)}"${external}>${icon(b.icoon)}${esc(b.titel)}${extra}</a>`;
   }).join("");
 }
@@ -193,6 +195,15 @@ function renderHeroSponsors(sponsors) {
     const href = /^https:\/\//.test(s.website ?? "") ? `${esc(s.website)}" target="_blank" rel="noopener` : "#sponsoren";
     return `<a href="${href}"><img src="${esc(logoUrl(s.logo, 320))}" alt="${esc(s.naam)}"></a>`;
   }).join("");
+}
+
+function renderHeroPartner(partner) {
+  const slot = document.querySelector("[data-hero-partner]");
+  if (!slot || !partner?.logo?.asset?.url) return;
+  const href = /^https:\/\//.test(partner.link ?? "") ? partner.link : null;
+  const img = `<img src="${esc(logoUrl(partner.logo, 120))}" alt="${esc(partner.label || "Partner")}">`;
+  slot.innerHTML = `<span class="hero-sponsors__label">${esc(partner.label || "Partner")}</span><span class="hero-sponsors__logos">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${img}</a>` : `<a>${img}</a>`}</span>`;
+  slot.hidden = false;
 }
 
 function renderSponsorMain(main) {
@@ -414,6 +425,7 @@ function render(content) {
   renderSponsorFilm(content.page?.sponsorfilm);
   renderHeroButtons(content.page?.heroKnoppen);
   renderHeroSponsors(content.sponsors);
+  renderHeroPartner(content.page?.partner);
   renderSponsorMain(content.sponsors?.find((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
   renderSponsorPhotos(content.page?.sponsorplekken);

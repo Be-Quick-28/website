@@ -8,7 +8,11 @@ const TEAM_RESULT_WEEK_OFFSET = -30;
 const RECENT_RESULTS = 3;
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const SPONSOR_INFO_URL = "pagina.html?p=sponsor-worden";
-const TEAM_SPONSORS_QUERY = `*[_type == "team" && sportlinkTeamcode == $code][0]{sponsoren[]->{naam, website, "logo": logo.asset->url}}`;
+const TEAM_SPONSORS_QUERY = `{
+  "team": *[_type == "team" && sportlinkTeamcode == $code][0].sponsoren[]->{naam, website, "logo": logo.asset->url},
+  "kleding": *[_type == "sponsor" && kledingsponsorJeugd == true && !(_id in path("drafts.**"))]{naam, website, "logo": logo.asset->url}
+}`;
+const ADULT_CATEGORY = /senior|veteran|overig/i;
 const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8"];
 
 const isOwnName = (name) => /^Be Quick\s?'28/.test(name ?? "");
@@ -144,12 +148,14 @@ function renderOverview(teams) {
     .join("");
 }
 
-async function teamSponsors(code) {
+async function teamSponsors(code, isYouth) {
   const query = new URLSearchParams({ query: TEAM_SPONSORS_QUERY, $code: JSON.stringify(String(code)), perspective: "published" });
   const response = await fetch(`${SANITY_QUERY_URL}?${query}`);
   if (!response.ok) throw new Error(`Sanity: ${response.status}`);
   const { result } = await response.json();
-  return result?.sponsoren?.filter(Boolean) ?? [];
+  const team = (result?.team ?? []).filter(Boolean);
+  const kleding = isYouth ? (result?.kleding ?? []).filter((k) => !team.some((t) => t.naam === k.naam)) : [];
+  return [...kleding.map((k) => ({ ...k, rol: "Kledingsponsor jeugd" })), ...team];
 }
 
 function renderSponsors(sponsors) {
@@ -159,10 +165,11 @@ function renderSponsors(sponsors) {
   const tiles = sponsors
     .map((sp) => {
       const mark = safe(sp.logo) ? `<img src="${esc(sp.logo)}?h=120&fit=max&auto=format" alt="${esc(sp.naam)}" loading="lazy">` : `<span>${esc(sp.naam)}</span>`;
-      return `<li>${safe(sp.website) ? `<a href="${esc(sp.website)}">${mark}</a>` : mark}</li>`;
+      const rol = sp.rol ? `<small class="team-sponsors__rol">${esc(sp.rol)}</small>` : "";
+      return `<li${sp.rol ? ' class="team-sponsors__kleding"' : ""}>${safe(sp.website) ? `<a href="${esc(sp.website)}">${mark}</a>` : mark}${rol}</li>`;
     })
     .join("");
-  target.innerHTML = `<ul class="team-sponsors">${tiles}<li class="team-sponsors__cta"><a href="${SPONSOR_INFO_URL}">${sponsors.length ? "Ook sponsor worden?" : "Sponsor van dit team worden?"}</a></li></ul>`;
+  target.innerHTML = `<ul class="team-sponsors">${tiles}<li class="team-sponsors__cta"><a href="${SPONSOR_INFO_URL}">${sponsors.some((sp) => !sp.rol) ? "Ook sponsor worden?" : "Sponsor van dit team worden?"}</a></li></ul>`;
 }
 
 function renderResultsCollapsed(target, results) {
@@ -197,7 +204,7 @@ async function teamPage() {
   renderDays(document.querySelector("[data-program]"), program, { linkTeam: false });
   renderResultsCollapsed(document.querySelector("[data-results]"), results);
   renderStanding(standing);
-  teamSponsors(team.teamcode)
+  teamSponsors(team.teamcode, !ADULT_CATEGORY.test(team.leeftijdscategorie || "Overig"))
     .then(renderSponsors)
     .catch((error) => {
       console.error("Teamsponsoren niet geladen:", error);

@@ -202,3 +202,6 @@ body:not(.is-overview) .team-kicker { display: none; }
 .info-facts dd { margin: 0; overflow-wrap: anywhere; }
 .info-text h4 + .info-facts, .info-text h3 + .info-facts { margin-top: var(--sc-2); }
 @media (max-width: 700px) { .info-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+.team-sponsors__kleding { flex-direction: column; gap: .35rem; }
+.team-sponsors__rol { font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: .04em; color: var(--paper-soft); }
