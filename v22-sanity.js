@@ -16,9 +16,9 @@ const MATCH_CATEGORIES = ["Heren 1", "Vrouwen 1"];
 const IMAGE = `{alt, hotspot, asset->{url}}`;
 const NEWS_FIELDS = `{titel, datum, categorie, samenvatting, link, foto${IMAGE}}`;
 const QUERY = `{
-  "lead": *[_type == "nieuwsbericht" && plaats == "hoofd"] | order(datum desc)[0]${NEWS_FIELDS},
-  "matchNews": *[_type == "nieuwsbericht" && categorie in ${JSON.stringify(MATCH_CATEGORIES)}] | order(datum desc)[0]{titel, categorie, foto${IMAGE}},
-  "news": *[_type == "nieuwsbericht" && !(plaats == "hoofd")] | order(datum desc)[0...${NEWS_GRID_COUNT}]${NEWS_FIELDS},
+  "lead": *[_type == "nieuwsbericht"] | order(datum desc)[0]${NEWS_FIELDS},
+  "matchNews": *[_type == "nieuwsbericht" && categorie in ${JSON.stringify(MATCH_CATEGORIES)}] | order(datum desc)[0...2]{titel, categorie, foto${IMAGE}},
+  "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},
   "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
@@ -259,10 +259,11 @@ const ICONS = {
 };
 const PLATFORM_NAMES = { instagram: "Instagram", facebook: "Facebook", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube" };
 
-function renderOpening(page, lead, matchNews) {
+function renderOpening(page, lead, matchList, news) {
+  const matchNews = (matchList ?? []).find((item) => item.titel !== lead?.titel) ?? news?.[0];
   const auto = [
     lead && { foto: lead.foto, tekst: lead.categorie || "Clubnieuws" },
-    matchNews && { foto: matchNews.foto, tekst: matchNews.categorie },
+    matchNews && { foto: matchNews.foto, tekst: matchNews.categorie || "Clubnieuws" },
   ];
   document.querySelectorAll("[data-opening]").forEach((figure) => {
     const index = Number(figure.dataset.opening);
@@ -364,7 +365,7 @@ function renderSponsorFilm(url) {
 }
 
 function render(content) {
-  renderOpening(content.page, content.lead, content.matchNews);
+  renderOpening(content.page, content.lead, content.matchNews, content.news);
   renderSocials(content.page?.socials);
   renderInstagram(content.page);
   renderLead(content.lead);
