@@ -95,6 +95,13 @@ async function matchesPage() {
       ? `<ol class="fixtures">${cancelled.map((m) => matchRow(m)).join("")}</ol>`
       : `<p class="sl-empty">Er zijn op dit moment geen wedstrijden afgelast.</p>`;
   }
+  scrollToHash();
+}
+
+function scrollToHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 const isRegular = (team) => team.competitiesoort === "regulier";
