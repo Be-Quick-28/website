@@ -5,3 +5,7 @@
 .home, .trio__scores { hyphens: manual; }
 .trio__scores li strong { font-family: var(--sc-font-display); font-weight: 780; font-size: var(--sc-t-sm); }
 .trio__scores li .sc-nums { font-size: var(--sc-t-sm); font-weight: 400; white-space: nowrap; }
+@media (min-width: 1100px) {
+  .spons2__bottom { grid-template-columns: 1.25fr 1fr; }
+  .spons2__media { order: 2; position: sticky; top: 9rem; }
+}
