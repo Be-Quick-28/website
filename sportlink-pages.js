@@ -1,6 +1,6 @@
 import { dressingRooms, esc, fieldName, isCancelled, kickoff, matchScore, opponent, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=3";
 
-const PROGRAM_DAYS = 7;
+const PROGRAM_DAYS = 42;
 const RESULT_DAYS = 7;
 const TEAM_PROGRAM_DAYS = 90;
 const TEAM_RESULT_DAYS = 220;
@@ -28,6 +28,7 @@ const localCategory = (t) => {
 const ADULT_CATEGORY = /senior|veteran|overig|recreant/i;
 const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", RECREANT_CATEGORY, "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8", "Onder 7"];
 
+const stripJM = (name) => String(name ?? "").replace(/(\S)JM\b/g, "$1");
 const isOwnName = (name) => /^Be Quick\s?'28/.test(name ?? "");
 const ownTeamCode = (m) => String(isOwnName(m.thuisteam) ? m.thuisteamid : m.uitteamid);
 const dayKey = (m) => String(m.wedstrijddatum ?? "").slice(0, 10);
@@ -37,6 +38,13 @@ const dayTitle = (key) => {
 };
 const refereeName = (m) => String(m.scheidsrechter ?? "").replace(/^\S+\s+\(([^)]+)\)\s*/, "$1 ").trim();
 const timeOf = (m) => new Date(m.wedstrijddatum).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+
+const weekNumber = (key) => {
+  const d = new Date(`${key}T12:00:00Z`);
+  const thursday = new Date(d.getTime() + (3 - ((d.getUTCDay() + 6) % 7)) * 86400000);
+  const firstThursday = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((thursday - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+};
 
 function groupByDay(matches) {
   return matches.reduce((groups, match) => {
@@ -62,7 +70,7 @@ function matchRow(m, { withScore = false, linkTeam = true } = {}) {
   return `<li class="fixture${home ? " fixture--home" : ""}">
     <span class="fixture__time sc-nums">${esc(timeOf(m))}</span>
     <span class="fixture__team">${teamCell}</span>
-    <span class="fixture__match">${esc(m.thuisteam)} <i>-</i> ${esc(m.uitteam)}</span>
+    <span class="fixture__match">${esc(stripJM(m.thuisteam))} <i>-</i> ${esc(stripJM(m.uitteam))}</span>
     <span class="fixture__where">${esc(where)}${rooms}${!withScore && refereeName(m) ? `<span class="fixture__ref">Scheidsrechter: ${esc(refereeName(m))}</span>` : ""}</span>
     <span class="fixture__end">${score ? `<b class="sc-nums">${esc(score)}</b>` : status}</span>
   </li>`;
@@ -77,7 +85,11 @@ function renderDays(target, matches, options) {
   const groups = groupByDay(matches);
   const keys = Object.keys(groups).sort(options.newestFirst ? (a, b) => b.localeCompare(a) : (a, b) => a.localeCompare(b));
   target.innerHTML = keys
-    .map((key) => `<section class="day"><h3>${esc(dayTitle(key))}</h3><ol class="fixtures">${groups[key].map((m) => matchRow(m, options)).join("")}</ol></section>`)
+    .map((key, i) => {
+      const week = weekNumber(key);
+      const weekHead = options.weeks && (i === 0 || weekNumber(keys[i - 1]) !== week) ? `<h3 class="week-head">Week ${week}</h3>` : "";
+      return `${weekHead}<section class="day"><h3>${esc(dayTitle(key))}</h3><ol class="fixtures">${groups[key].map((m) => matchRow(m, options)).join("")}</ol></section>`;
+    })
     .join("");
 }
 
@@ -98,7 +110,7 @@ async function matchesPage() {
     sportlink("uitslagen", { aantaldagen: RESULT_DAYS, eigenwedstrijden: "JA" }),
     sportlink("afgelastingen", { aantaldagen: PROGRAM_DAYS }),
   ]);
-  bindFilter(document.querySelector("[data-program]"), program, {});
+  bindFilter(document.querySelector("[data-program]"), program, { weeks: true });
   renderDays(document.querySelector("[data-results]"), results, { withScore: true, newestFirst: true });
   const off = document.querySelector("[data-cancelled]");
   if (off) {

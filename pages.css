@@ -241,3 +241,5 @@ body:not(.is-overview) .team-kicker { display: none; }
 .agenda-list small { display: block; margin-top: 2px; color: var(--paper-soft); font-size: var(--sc-t-xs); }
 .agenda-list small::first-letter { text-transform: uppercase; }
 .team-about { margin: 0; line-height: 1.6; max-width: 40rem; }
+.week-head { font-size: var(--sc-t-md, 1.15rem); font-weight: 800; margin: var(--sc-6, 2.5rem) 0 var(--sc-3, .75rem); padding-bottom: var(--sc-2, .5rem); border-bottom: 2px solid var(--red, #e3241b); }
+.week-head:first-child { margin-top: 0; }
