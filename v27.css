@@ -6,3 +6,10 @@
   .spons2__bottom .tier2--overig { --cols: 7; --tile-h: 6rem; }
   .spons2__bottom .tier2--overig ul li { padding: 10px 16px; }
 }
+.tier2--zilver { --tile-h: 6rem; }
+.tier2--website { --tile-h: 5.5rem; }
+@media (min-width: 1100px) {
+  .tier2--zilver { --cols: 3; }
+  .tier2--brons { --cols: 3; --tile-h: 5.25rem; }
+  .spons2__bottom .tier2--website ul li { width: 13rem; }
+}
