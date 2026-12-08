@@ -1,0 +1,8 @@
+/* v27: grotere sponsorlogo's */
+.tier2--brons { --tile-h: 5rem; }
+.tier2--overig { --tile-h: 4.75rem; }
+.tier2--overig ul li { padding: 8px 12px; }
+@media (min-width: 1100px) {
+  .spons2__bottom .tier2--overig { --cols: 7; --tile-h: 6rem; }
+  .spons2__bottom .tier2--overig ul li { padding: 10px 16px; }
+}
