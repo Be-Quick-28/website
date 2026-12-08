@@ -14,11 +14,19 @@ const TEAM_SPONSORS_QUERY = `{
   "team": *[_type == "team" && sportlinkTeamcode == $code][0].sponsoren[]->{naam, website, "logo": logo.asset->url},
   "kleding": *[_type == "sponsor" && kledingsponsorJeugd == true && !(_id in path("drafts.**"))]{naam, website, "logo": logo.asset->url}
 }`;
-const RECREANT_QUERY = `*[_type == "team" && categorie == "Recreanten" && defined(sportlinkTeamcode) && !(_id in path("drafts.**"))] | order(korteNaam asc){korteNaam, "code": sportlinkTeamcode, omschrijving}`;
+const LOCAL_TEAMS_QUERY = `*[_type == "team" && defined(sportlinkTeamcode) && !(_id in path("drafts.**"))] | order(korteNaam asc){korteNaam, categorie, "code": sportlinkTeamcode, omschrijving}`;
 const RECREANT_CATEGORY = "Recreanten";
-const RECREANT_TEXT = "Dit team speelt recreatief en doet niet mee aan een bondscompetitie. Daarom staan hier geen stand, programma of uitslagen.";
+const LOCAL_TEXT = {
+  [RECREANT_CATEGORY]: "Dit team speelt recreatief en doet niet mee aan een bondscompetitie. Daarom staan hier geen stand, programma of uitslagen.",
+  default: "Dit team speelt geen bondscompetitie. Daarom staan hier geen stand, programma of uitslagen.",
+};
+const localCategory = (t) => {
+  if (t.categorie === RECREANT_CATEGORY) return RECREANT_CATEGORY;
+  const age = /^J?O(\d+)/i.exec(t.korteNaam ?? "");
+  return age ? `Onder ${age[1]}` : "Overig";
+};
 const ADULT_CATEGORY = /senior|veteran|overig|recreant/i;
-const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", RECREANT_CATEGORY, "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8"];
+const CATEGORY_ORDER = ["Senioren", "Senioren Vrouwen", RECREANT_CATEGORY, "Onder 23", "Onder 20", "Onder 19", "Onder 17", "Onder 15", "Onder 13", "Onder 12", "Onder 11", "Onder 10", "Onder 9", "Onder 8", "Onder 7"];
 
 const isOwnName = (name) => /^Be Quick\s?'28/.test(name ?? "");
 const ownTeamCode = (m) => String(isOwnName(m.thuisteam) ? m.thuisteamid : m.uitteamid);
@@ -297,34 +305,40 @@ function watchFit(program, results) {
 }
 
 
-async function recreantTeams() {
+async function localTeams() {
   try {
-    const query = new URLSearchParams({ query: RECREANT_QUERY, perspective: "published" });
+    const query = new URLSearchParams({ query: LOCAL_TEAMS_QUERY, perspective: "published" });
     const response = await fetch(`${SANITY_QUERY_URL}?${query}`);
     if (!response.ok) throw new Error(`Sanity: ${response.status}`);
     const { result } = await response.json();
-    return (result ?? []).map((t) => ({
-      teamcode: t.code,
-      teamnaam: t.korteNaam,
-      leeftijdscategorie: RECREANT_CATEGORY,
-      speeldag: "Recreatief",
-      omschrijving: t.omschrijving,
-      isRecreant: true,
-    }));
+    return (result ?? [])
+      .filter((t) => !/^\d+$/.test(t.code))
+      .map((t) => {
+        const category = localCategory(t);
+        return {
+          teamcode: t.code,
+          teamnaam: t.korteNaam,
+          leeftijdscategorie: category,
+          speeldag: category === RECREANT_CATEGORY ? "Recreatief" : "Geen bondscompetitie",
+          omschrijving: t.omschrijving,
+          isLocal: true,
+        };
+      });
   } catch (error) {
-    console.error("Recreantenteams niet geladen:", error);
+    console.error("Teams uit Sanity niet geladen:", error);
     return [];
   }
 }
 
-function recreantPage(team) {
-  document.querySelector("[data-team-meta]").textContent = "Recreanten · geen bondscompetitie";
+function localTeamPage(team) {
+  const isRecreant = team.leeftijdscategorie === RECREANT_CATEGORY;
+  document.querySelector("[data-team-meta]").textContent = `${team.leeftijdscategorie} · geen bondscompetitie`;
   document.querySelector("#stand h2").textContent = "Over dit team";
   const info = document.querySelector("[data-standing]");
   info.removeAttribute("data-loading");
-  info.innerHTML = `<p class="team-about">${esc(team.omschrijving || RECREANT_TEXT)}</p>`;
+  info.innerHTML = `<p class="team-about">${esc(team.omschrijving || (isRecreant ? LOCAL_TEXT[RECREANT_CATEGORY] : LOCAL_TEXT.default))}</p>`;
   document.querySelectorAll("#programma, #uitslagen").forEach((el) => el.remove());
-  teamSponsors(team.teamcode, false)
+  teamSponsors(team.teamcode, !ADULT_CATEGORY.test(team.leeftijdscategorie))
     .then(renderSponsors)
     .catch((error) => {
       console.error("Teamsponsoren niet geladen:", error);
@@ -334,8 +348,8 @@ function recreantPage(team) {
 
 async function teamPage() {
   const requested = new URLSearchParams(location.search).get("team");
-  const [allTeams, recreants] = await Promise.all([sportlink("teams"), recreantTeams()]);
-  const teams = [...uniqueTeams(allTeams), ...recreants];
+  const [allTeams, extra] = await Promise.all([sportlink("teams"), localTeams()]);
+  const teams = [...uniqueTeams(allTeams), ...extra];
   const team = /^[\w-]+$/.test(requested ?? "") ? teams.find((t) => String(t.teamcode) === requested) : null;
   if (!team) {
     document.body.classList.add("is-overview");
@@ -346,7 +360,7 @@ async function teamPage() {
   document.querySelector("[data-team-name]").textContent = teamLabel(team.teamnaam);
   document.querySelector("[data-team-meta]").textContent = [team.klassepoule, team.speeldag].filter(Boolean).join(" · ");
   document.title = `${teamLabel(team.teamnaam)} | Be Quick '28`;
-  if (team.isRecreant) return recreantPage(team);
+  if (team.isLocal) return localTeamPage(team);
   const competitions = competitionsOf(allTeams, team.teamcode);
   const [program, results, standings] = await Promise.all([
     sportlink("programma", { teamcode: team.teamcode, aantaldagen: TEAM_PROGRAM_DAYS, eigenwedstrijden: "JA" }),
