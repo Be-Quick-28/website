@@ -1,4 +1,4 @@
-import { esc, headlineFirst, isCancelled, kickoff, matchScore, opponent, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js?v=3";
+import { esc, headlineFirst, isCancelled, kickoff, matchScore, ownTeam, placeInfo, sportlink, teamLabel } from "./sportlink.js?v=3";
 
 const HOME_COUNT = 3;
 const RESULTS_COUNT = 3;
@@ -19,6 +19,8 @@ function pickHomeMatches(matches) {
   return firstPerTeam.slice(0, HOME_COUNT);
 }
 
+const matchName = (m) => `${m.thuisteam} - ${m.uitteam}`.replace(/(\S)JM\b/g, "$1");
+
 function renderHome(matches, cancelled) {
   const target = document.querySelector("[data-home-matches]");
   if (!target) return;
@@ -27,7 +29,7 @@ function renderHome(matches, cancelled) {
     ? picked
         .map((m) => {
           const where = placeInfo(m);
-          return `<li><span class="home__team">${esc(teamLabel(ownTeam(m)))}</span><strong>Be Quick '28 - ${esc(opponent(m))}</strong><time datetime="${esc(m.wedstrijddatum)}">${esc(kickoff(m))}</time>${where ? `<small class="home__where">${esc(where)}</small>` : ""}</li>`;
+          return `<li><span class="home__team">${esc(teamLabel(ownTeam(m)))}</span><strong>${esc(matchName(m))}</strong><time datetime="${esc(m.wedstrijddatum)}">${esc(kickoff(m))}</time>${where ? `<small class="home__where">${esc(where)}</small>` : ""}</li>`;
         })
         .join("")
     : `<li class="home__empty">Geen thuiswedstrijden in de komende twee weken.</li>`;
@@ -47,7 +49,7 @@ function renderResults(results) {
   target.innerHTML = played
     .map(
       (r) =>
-        `<li><div><span class="home__team">${esc(teamLabel(ownTeam(r)))}</span><strong>${esc(r.thuisteam)} - ${esc(r.uitteam)}</strong>${r.accommodatie ? `<small class="home__where">${esc(r.accommodatie)}</small>` : ""}</div><span class="sc-nums">${esc(matchScore(r))}</span></li>`,
+        `<li><div><span class="home__team">${esc(teamLabel(ownTeam(r)))}</span><strong>${esc(matchName(r))}</strong>${r.accommodatie ? `<small class="home__where">${esc(r.accommodatie)}</small>` : ""}</div><span class="sc-nums">${esc(matchScore(r))}</span></li>`,
     )
     .join("");
   const note = target.parentElement.querySelector(".trio__note");
