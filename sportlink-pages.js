@@ -1,6 +1,7 @@
 import { dressingRooms, esc, fieldName, isCancelled, kickoff, matchScore, opponent, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=3";
 
-const PROGRAM_DAYS = 42;
+const PROGRAM_WEEKS = 6;
+const PROGRAM_DAYS = PROGRAM_WEEKS * 7;
 const RESULT_DAYS = 7;
 const TEAM_PROGRAM_DAYS = 90;
 const TEAM_RESULT_DAYS = 220;
@@ -79,7 +80,7 @@ function matchRow(m, { withScore = false, linkTeam = true } = {}) {
 function renderDays(target, matches, options) {
   if (!target) return;
   if (!matches.length) {
-    target.innerHTML = `<p class="sl-empty">Geen wedstrijden in deze periode.</p>`;
+    target.innerHTML = `<p class="sl-empty">${options.weeks ? "Geen wedstrijden gepland in deze week." : "Geen wedstrijden in deze periode."}</p>`;
     return;
   }
   const groups = groupByDay(matches);
@@ -107,7 +108,9 @@ function renderWeekNav(nav, weeks, current, onPick) {
 function bindFilter(target, matches, options) {
   const buttons = document.querySelectorAll("[data-filter]");
   const nav = options.weeks ? document.querySelector("[data-weeks]") : null;
-  const weeks = [...new Set(matches.map((m) => mondayOf(dayKey(m))))].sort();
+  const firstWeek = mondayOf(new Date().toISOString().slice(0, 10));
+  const weeks = Array.from({ length: PROGRAM_WEEKS }, (_, i) =>
+    new Date(new Date(`${firstWeek}T12:00:00Z`).getTime() + i * 7 * 86400000).toISOString().slice(0, 10));
   let state = { mode: "alles", week: weeks[0] };
   const apply = (next) => {
     state = { ...state, ...next };
