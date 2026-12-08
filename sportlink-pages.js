@@ -85,23 +85,41 @@ function renderDays(target, matches, options) {
   const groups = groupByDay(matches);
   const keys = Object.keys(groups).sort(options.newestFirst ? (a, b) => b.localeCompare(a) : (a, b) => a.localeCompare(b));
   target.innerHTML = keys
-    .map((key, i) => {
-      const week = weekNumber(key);
-      const weekHead = options.weeks && (i === 0 || weekNumber(keys[i - 1]) !== week) ? `<h3 class="week-head">Week ${week}</h3>` : "";
-      return `${weekHead}<section class="day"><h3>${esc(dayTitle(key))}</h3><ol class="fixtures">${groups[key].map((m) => matchRow(m, options)).join("")}</ol></section>`;
-    })
+    .map((key) => `<section class="day"><h3>${esc(dayTitle(key))}</h3><ol class="fixtures">${groups[key].map((m) => matchRow(m, options)).join("")}</ol></section>`)
     .join("");
+}
+
+const mondayOf = (key) => {
+  const d = new Date(`${key}T12:00:00Z`);
+  return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+};
+const shortDate = (key, offset = 0) =>
+  new Date(new Date(`${key}T12:00:00Z`).getTime() + offset * 86400000).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+
+function renderWeekNav(nav, weeks, current, onPick) {
+  nav.innerHTML = weeks
+    .map((w) => `<button type="button" data-week="${w}" aria-pressed="${w === current}"><b>Week ${weekNumber(w)}</b><span>${esc(shortDate(w))} - ${esc(shortDate(w, 6))}</span></button>`)
+    .join("");
+  nav.querySelectorAll("[data-week]").forEach((b) => b.addEventListener("click", () => onPick(b.dataset.week)));
+  nav.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 function bindFilter(target, matches, options) {
   const buttons = document.querySelectorAll("[data-filter]");
-  const apply = (mode) => {
-    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === mode)));
-    const filtered = matches.filter((m) => mode === "alles" || (mode === "thuis") === isOwnName(m.thuisteam));
+  const nav = options.weeks ? document.querySelector("[data-weeks]") : null;
+  const weeks = [...new Set(matches.map((m) => mondayOf(dayKey(m))))].sort();
+  let state = { mode: "alles", week: weeks[0] };
+  const apply = (next) => {
+    state = { ...state, ...next };
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.mode)));
+    const filtered = matches.filter((m) =>
+      (state.mode === "alles" || (state.mode === "thuis") === isOwnName(m.thuisteam)) &&
+      (!nav || mondayOf(dayKey(m)) === state.week));
+    if (nav) renderWeekNav(nav, weeks, state.week, (week) => apply({ week }));
     renderDays(target, filtered, options);
   };
-  buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter)));
-  apply("alles");
+  buttons.forEach((b) => b.addEventListener("click", () => apply({ mode: b.dataset.filter })));
+  apply({});
 }
 
 async function matchesPage() {

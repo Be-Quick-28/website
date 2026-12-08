@@ -241,5 +241,13 @@ body:not(.is-overview) .team-kicker { display: none; }
 .agenda-list small { display: block; margin-top: 2px; color: var(--paper-soft); font-size: var(--sc-t-xs); }
 .agenda-list small::first-letter { text-transform: uppercase; }
 .team-about { margin: 0; line-height: 1.6; max-width: 40rem; }
-.week-head { font-size: var(--sc-t-md, 1.15rem); font-weight: 800; margin: var(--sc-6, 2.5rem) 0 var(--sc-3, .75rem); padding-bottom: var(--sc-2, .5rem); border-bottom: 2px solid var(--red, #e3241b); }
-.week-head:first-child { margin-top: 0; }
+.weeks { display: flex; gap: .5rem; overflow-x: auto; padding: 0 0 .75rem; margin-bottom: var(--sc-4); scrollbar-width: thin; }
+.weeks button { flex: 0 0 auto; display: grid; gap: 2px; text-align: left; font: inherit; padding: .5rem .85rem; border: 1px solid var(--sc-hairline); border-radius: 10px; background: #fff; color: var(--paper-ink); cursor: pointer; }
+.weeks button b { font-size: var(--sc-t-sm); }
+.weeks button span { font-size: var(--sc-t-xs); color: var(--paper-soft); }
+.weeks button[aria-pressed="true"] { background: var(--paper-ink); border-color: var(--paper-ink); color: #fff; }
+.weeks button[aria-pressed="true"] span { color: rgba(255, 255, 255, .7); }
+.weeks:empty { display: none; }
+#programma .fixture { padding: .55rem 0; }
+#programma .fixture__rooms { margin-top: .25rem; flex-wrap: nowrap; }
+#programma .room b { min-width: 1.2rem; height: 1.2rem; }
