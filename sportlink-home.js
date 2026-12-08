@@ -45,7 +45,10 @@ function renderResults(results) {
   const played = headlineFirst(results.filter((r) => matchScore(r))).slice(0, RESULTS_COUNT);
   if (!played.length) return;
   target.innerHTML = played
-    .map((r) => `<li><strong>${esc(r.thuisteam)} - ${esc(r.uitteam)}</strong><span class="sc-nums">${esc(matchScore(r))}</span></li>`)
+    .map(
+      (r) =>
+        `<li><div><span class="home__team">${esc(teamLabel(ownTeam(r)))}</span><strong>${esc(r.thuisteam)} - ${esc(r.uitteam)}</strong>${r.accommodatie ? `<small class="home__where">${esc(r.accommodatie)}</small>` : ""}</div><span class="sc-nums">${esc(matchScore(r))}</span></li>`,
+    )
     .join("");
   const note = target.parentElement.querySelector(".trio__note");
   if (note) note.innerHTML = `<a href="${MATCHES_PAGE}#uitslagen">Alle uitslagen</a> · <a href="team.html">Standen per team</a>`;

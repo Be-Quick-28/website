@@ -22,3 +22,10 @@
 }
 .notice a { display: inline-block; margin-left: 10px; padding: 5px 14px; border-radius: 6px; background: #fff; color: var(--sc-accent) !important; text-decoration: none; font-weight: 700; box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); }
 @media (hover: hover) and (pointer: fine) { .notice a:hover { background: #0b0909; color: #fff !important; } }
+.trio__scores li > div { display: grid; gap: 2px; }
+.trio__scores li > div strong { display: block; }
+@media (min-width: 1100px) {
+  .spons2__bottom .tier2.tier2--website:not(.tier2--overig) { display: flex; justify-content: flex-end; align-items: center; gap: var(--sc-5); }
+  .spons2__bottom .tier2--website ul { display: flex; }
+  .spons2__bottom .tier2--website ul li { width: 7.6rem; }
+}
