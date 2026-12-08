@@ -226,3 +226,17 @@ body:not(.is-overview) .team-kicker { display: none; }
 .team-detail.is-measuring { align-items: start; }
 .team-detail.is-measuring > div > .block:last-child { flex: none; }
 .page .block[id] { scroll-margin-top: 6rem; }
+
+/* Agenda */
+.agenda-page { max-width: 48rem; }
+.agenda-month h2 { text-transform: capitalize; margin: 0 0 var(--sc-3); }
+.agenda-list { list-style: none; margin: 0; padding: 0; }
+.agenda-list li { display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--sc-4); align-items: start; padding: var(--sc-3) 0; border-top: 1px solid color-mix(in oklab, var(--paper-ink) 12%, transparent); }
+.agenda-list li:first-child { border-top: 0; }
+.agenda-list time { display: grid; text-align: center; line-height: 1.1; }
+.agenda-list time b { font-family: var(--sc-font-display); font-style: italic; font-weight: 900; font-size: var(--sc-t-lg); }
+.agenda-list time span { font-size: var(--sc-t-xs); font-weight: 700; text-transform: uppercase; color: var(--paper-soft); }
+.agenda-list strong { display: block; font-family: var(--sc-font-display); font-weight: 780; }
+.agenda-list strong a { color: inherit; }
+.agenda-list small { display: block; margin-top: 2px; color: var(--paper-soft); font-size: var(--sc-t-xs); }
+.agenda-list small::first-letter { text-transform: uppercase; }
