@@ -157,7 +157,7 @@ function renderSpotlight(page) {
     if (!item || !person?.foto) return;
     const label = i === 0 ? "Pupil van de week" : "Vrijwilliger van de week";
     item.querySelector("img").src = imageUrl(person.foto, 800, 533);
-    item.querySelector(".swap__cap").innerHTML = `<b>03</b> ${esc(label)}<span class="swap__name">: ${esc(person.naam)}</span>`;
+    item.querySelector(".swap__cap").innerHTML = `<b>03</b> ${esc(label)}<span class="swap__name">${esc(person.naam)}</span>`;
   });
 }
 

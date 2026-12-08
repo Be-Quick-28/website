@@ -51,3 +51,11 @@
   .cover--v2 .hero-sponsors__label { display: none; }
   .cover--v2 .hero-sponsors__logos a, .cover--v2 .hero-sponsors__partner .hero-sponsors__logos a { width: 5.2rem; height: 2.6rem; }
 }
+
+/* Bovenste plaatje blijft onder het menu */
+@media (min-width: 861px) {
+  .cover--v2 .loose--a { top: max(19vh, 16rem); width: clamp(12rem, min(22vw, 34vh), 22rem); }
+}
+.swap__cap { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.swap__name { flex-basis: 100%; padding-left: calc(2ch + 8px); font-weight: 500; }
+@media (max-width: 860px) { .swap__cap { flex-wrap: nowrap; } }
