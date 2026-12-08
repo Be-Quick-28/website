@@ -228,15 +228,21 @@ function renderHeroPartner(partner) {
   slot.hidden = false;
 }
 
-function renderSponsorMain(main) {
+function renderSponsorMain(mains) {
   const card = document.querySelector("[data-sponsor-main]");
-  if (!card || !main) return;
-  card.querySelector(".spons2__logo").innerHTML = main.logo
-    ? `<img src="${esc(logoUrl(main.logo, 320))}" alt="${esc(main.naam)}">`
-    : `<span class="spons2__name">${esc(main.naam)}</span>`;
-  if (main.verhaal) card.querySelector(".spons2__text").textContent = main.verhaal;
+  if (!card || !mains.length) return;
+  const [first] = mains;
+  card.querySelector(".spons2__logo").innerHTML = mains.map((s) => sponsorLink(s, sponsorMark(s, 320))).join("");
+  card.querySelector(".spons2__kicker").textContent = mains.length > 1 ? "Hoofdsponsors" : "Hoofdsponsor";
+  const text = card.querySelector(".spons2__text");
   const link = card.querySelector(".link");
-  if (/^https:\/\//.test(main.website ?? "")) link.href = main.website;
+  if (mains.length > 1) {
+    text.remove();
+    link.remove();
+    return;
+  }
+  if (first.verhaal) text.textContent = first.verhaal;
+  else if (/^https:\/\//.test(first.website ?? "")) link.href = first.website;
 }
 
 function renderSponsorWeek(sponsor) {
@@ -444,7 +450,7 @@ function render(content) {
   renderHeroButtons(content.page?.heroKnoppen);
   renderHeroSponsors(content.sponsors);
   renderHeroPartner(content.page?.partner);
-  renderSponsorMain(content.sponsors?.find((s) => s.niveau === "hoofd"));
+  renderSponsorMain((content.sponsors ?? []).filter((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
   renderSponsorPhotos(content.page?.sponsorplekken);
   renderTiers(content.sponsors);

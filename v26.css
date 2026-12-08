@@ -5,7 +5,14 @@
 .home, .trio__scores { hyphens: manual; }
 .trio__scores li strong { font-family: var(--sc-font-display); font-weight: 780; font-size: var(--sc-t-sm); }
 .trio__scores li .sc-nums { font-size: var(--sc-t-sm); font-weight: 400; white-space: nowrap; }
+.spons2__logo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sc-4) var(--sc-5); }
+.spons2__logo a { display: grid; place-items: center; }
+.spons2__logo img { max-height: 5rem; max-width: 11rem; }
 @media (min-width: 1100px) {
-  .spons2__bottom { grid-template-columns: 1.25fr 1fr; }
-  .spons2__media { order: 2; position: sticky; top: 9rem; }
+  .spons2__bottom { grid-template-columns: 1.25fr 1fr; column-gap: var(--sc-6); row-gap: var(--sc-4); }
+  .spons2__media { position: static; grid-column: 2; grid-row: 1 / span 4; }
+  .spons2__bottom .spons2__tiers { display: contents; }
+  .spons2__bottom .tier2:not(.tier2--overig) { grid-column: 1; }
+  .spons2__bottom .tier2--overig { grid-column: 1 / -1; grid-template-columns: 1fr; --cols: 10; --tile-h: 3.6rem; gap: var(--sc-3); }
+  .spons2__bottom .tier2--overig ul li { padding: 6px; }
 }
