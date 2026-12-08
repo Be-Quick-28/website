@@ -16,3 +16,7 @@
   .spons2__bottom .tier2--overig { grid-column: 1 / -1; grid-template-columns: 1fr; --cols: 10; --tile-h: 3.6rem; gap: var(--sc-3); }
   .spons2__bottom .tier2--overig ul li { padding: 6px; }
 }
+@media (min-width: 1100px) {
+  .spons2__media { grid-row: 1 / span 2; }
+  .spons2__bottom .tier2.tier2--website:not(.tier2--overig) { grid-column: 2; grid-row: 3; align-self: start; --cols: 3; border-top: 0; padding-top: 0; }
+}
