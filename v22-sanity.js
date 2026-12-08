@@ -13,25 +13,23 @@ const LOCALE = "nl-NL";
 const TIME_ZONE = "Europe/Amsterdam";
 const INSTAGRAM_COUNT = 6;
 const NAV_PLATFORMS = ["instagram", "facebook"];
-const MATCH_CATEGORIES = ["Heren 1", "Vrouwen 1"];
 
 const IMAGE = `{alt, hotspot, asset->{url}}`;
 const NEWS_FIELDS = `{titel, datum, categorie, samenvatting, link, foto${IMAGE}}`;
 const QUERY = `{
   "lead": *[_type == "nieuwsbericht"] | order(datum desc)[0]${NEWS_FIELDS},
-  "matchNews": *[_type == "nieuwsbericht" && categorie in ${JSON.stringify(MATCH_CATEGORIES)}] | order(datum desc)[0...2]{titel, categorie, foto${IMAGE}},
   "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},
   "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, locatie, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
   "page": *[_id == "voorpagina"][0]{
     meldingAan, meldingTekst, meldingLinktekst, meldingLink,
-    openingsplaatjes[]{tekst, foto${IMAGE}},
+    plaatje01{tekst, foto${IMAGE}}, plaatje02{tekst, foto${IMAGE}}, plaatje03{tekst, foto${IMAGE}},
     heroKnoppen[]{titel, toevoeging, link, icoon, logo${IMAGE}},
     partner{label, link, logo${IMAGE}},
     instagramAccount, instagramFeedUrl, socials[]{platform, url, label},
-    pupil{naam, toelichting, foto${IMAGE}},
-    vrijwilliger{naam, toelichting, foto${IMAGE}},
+    pupil{tonen, naam, toelichting, foto${IMAGE}},
+    vrijwilliger{tonen, naam, toelichting, foto${IMAGE}},
     "sponsor": sponsorVanDeWeek->{naam, verhaal, website, logo${IMAGE}},
     snelkoppelingen[]{titel, toelichting, link},
     redactie[]{naam, rol, email},
@@ -150,14 +148,32 @@ function renderNotice(page) {
   }
 }
 
-function renderSpotlight(page) {
-  const items = document.querySelectorAll(".sticker--swap .swap");
-  [page?.pupil, page?.vrijwilliger].forEach((person, i) => {
-    const item = items[i];
-    if (!item || !person?.foto) return;
-    const label = i === 0 ? "Pupil van de week" : "Vrijwilliger van de week";
-    item.querySelector("img").src = imageUrl(person.foto, 800, 533);
-    item.querySelector(".swap__cap").innerHTML = `<b>03</b> ${esc(label)}<span class="swap__name">${esc(person.naam)}</span>`;
+const SPOTLIGHT_LABELS = ["Pupil van de week", "Vrijwilliger van de week"];
+const hasPhoto = (item) => Boolean(item?.foto?.asset?.url);
+const newsPlaatje = (item) => item && { foto: item.foto, tekst: item.categorie || "Clubnieuws" };
+
+function fillSwap(item, foto, caption) {
+  item.querySelector("img").src = imageUrl(foto, 800, 533);
+  item.querySelector(".swap__cap").innerHTML = caption;
+}
+
+function renderSpotlight(page, news) {
+  const figure = document.querySelector(".sticker--swap");
+  if (!figure) return;
+  const items = [...figure.querySelectorAll(".swap")];
+  const people = [page?.pupil, page?.vrijwilliger]
+    .map((person, i) => ({ ...person, label: SPOTLIGHT_LABELS[i] }))
+    .filter((person) => person.tonen !== false && hasPhoto(person));
+  const single = hasPhoto(page?.plaatje03) ? page.plaatje03 : people.length ? null : newsPlaatje(news?.[1]);
+  if (!single && !people.length) {
+    figure.closest(".loose")?.remove();
+    return;
+  }
+  const shown = single ? [{ foto: single.foto, caption: `<b>03</b> ${esc(single.tekst)}` }] : people.map((p) => ({ foto: p.foto, caption: `<b>03</b> ${esc(p.label)}<span class="swap__name">${esc(p.naam)}</span>` }));
+  items.forEach((item, i) => {
+    if (!shown[i]) return item.remove();
+    fillSwap(item, shown[i].foto, shown[i].caption);
+    item.classList.toggle("is-active", i === 0);
   });
 }
 
@@ -305,17 +321,13 @@ const ICONS = {
 };
 const PLATFORM_NAMES = { instagram: "Instagram", facebook: "Facebook", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube" };
 
-function renderOpening(page, lead, matchList, news) {
-  const matchNews = (matchList ?? []).find((item) => item.titel !== lead?.titel) ?? news?.[0];
-  const auto = [
-    lead && { foto: lead.foto, tekst: lead.categorie || "Clubnieuws" },
-    matchNews && { foto: matchNews.foto, tekst: matchNews.categorie || "Clubnieuws" },
-  ];
+function renderOpening(page, lead, news) {
+  const auto = [newsPlaatje(lead), newsPlaatje(news?.[0])];
+  const chosen = [page?.plaatje01, page?.plaatje02];
   document.querySelectorAll("[data-opening]").forEach((figure) => {
     const index = Number(figure.dataset.opening);
-    const chosen = page?.openingsplaatjes?.[index];
-    const plaatje = chosen?.foto ? chosen : auto[index];
-    if (!plaatje?.foto) return;
+    const plaatje = hasPhoto(chosen[index]) ? chosen[index] : auto[index];
+    if (!hasPhoto(plaatje)) return;
     figure.querySelector("img").src = imageUrl(plaatje.foto, 800, 533);
     figure.querySelector("figcaption").innerHTML = `<b>0${index + 1}</b> ${esc(plaatje.tekst)}`;
   });
@@ -411,7 +423,7 @@ function renderSponsorFilm(url) {
 }
 
 function render(content) {
-  renderOpening(content.page, content.lead, content.matchNews, content.news);
+  renderOpening(content.page, content.lead, content.news);
   renderSocials(content.page?.socials);
   renderInstagram(content.page);
   renderLead(content.lead);
@@ -423,7 +435,7 @@ function render(content) {
     renderResults(content.results);
   }
   renderNotice(content.page);
-  renderSpotlight(content.page);
+  renderSpotlight(content.page, content.news);
   renderMemberLinks(content.page?.snelkoppelingen);
   renderEditors(content.page?.redactie);
   renderSocialChips(content.page?.socials);
