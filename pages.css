@@ -240,3 +240,4 @@ body:not(.is-overview) .team-kicker { display: none; }
 .agenda-list strong a { color: inherit; }
 .agenda-list small { display: block; margin-top: 2px; color: var(--paper-soft); font-size: var(--sc-t-xs); }
 .agenda-list small::first-letter { text-transform: uppercase; }
+.team-about { margin: 0; line-height: 1.6; max-width: 40rem; }

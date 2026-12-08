@@ -322,7 +322,7 @@ function recreantPage(team) {
   document.querySelector("#stand h2").textContent = "Over dit team";
   const info = document.querySelector("[data-standing]");
   info.removeAttribute("data-loading");
-  info.innerHTML = `<p class="sc-body">${esc(team.omschrijving || RECREANT_TEXT)}</p>`;
+  info.innerHTML = `<p class="team-about">${esc(team.omschrijving || RECREANT_TEXT)}</p>`;
   document.querySelectorAll("#programma, #uitslagen").forEach((el) => el.remove());
   teamSponsors(team.teamcode, false)
     .then(renderSponsors)
