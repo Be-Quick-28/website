@@ -251,3 +251,14 @@ body:not(.is-overview) .team-kicker { display: none; }
 #programma .fixture { padding: .55rem 0; }
 #programma .fixture__rooms { margin-top: .25rem; flex-wrap: nowrap; }
 #programma .room b { min-width: 1.2rem; height: 1.2rem; }
+
+.info-ctas { display: grid; gap: var(--sc-3); margin: var(--sc-5) 0; }
+.info-cta { display: grid; grid-template-columns: 1fr; gap: var(--sc-2); align-items: center; }
+.info-cta a.info-cta__btn { color: var(--sc-accent-ink, #fff); text-decoration: none; }
+.info-cta__btn { white-space: normal; text-align: center; line-height: 1.2; padding-block: .75rem; justify-content: center; }
+.info-cta__qr, .info-cta__hint { display: none; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .info-cta { grid-template-columns: minmax(0, 26rem) auto auto; justify-content: start; gap: var(--sc-4); }
+  .info-cta__qr { display: block; width: 72px; height: 72px; }
+  .info-cta__hint { display: block; font-size: var(--sc-t-sm); color: var(--sc-ink-2, #555); }
+}

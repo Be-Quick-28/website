@@ -15,7 +15,7 @@ const EXTRA_LINKS = {
 
 const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
   titel, ontbreekt, weergave, menu,
-  onderdelen[]{titel, anker, bron, inhoud[]{..., _type == "image" => {"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height}}},
+  onderdelen[]{titel, anker, bron, inhoud[]{..., _type == "image" => {"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height}, _type == "knop" => {"qrUrl": qr.asset->url}}},
   "zusjes": *[_type == "infopagina" && menu == ^.menu] | order(volgorde asc){titel, "slug": slug.current}
 }`;
 const INDEX_QUERY = `*[_type == "infopagina" && menu != "Niet in menu"] | order(volgorde asc){titel, menu, ontbreekt, "slug": slug.current}`;
@@ -149,6 +149,13 @@ function renderList(items) {
   return html;
 }
 
+function renderButton(block) {
+  const href = safeHref(block.link);
+  if (!href || !block.tekst) return "";
+  const qr = block.qrUrl ? `<img class="info-cta__qr" src="${esc(block.qrUrl)}?w=240&auto=format" alt="" width="120" height="120" loading="lazy"><span class="info-cta__hint">of scan de QR-code</span>` : "";
+  return `<div class="info-cta"><a class="btn btn--accent info-cta__btn" ${linkAttrs(href)}><span>${esc(block.tekst)}<span aria-hidden="true">&nbsp;&rarr;</span></span></a>${qr}</div>`;
+}
+
 function renderBlocks(blocks = []) {
   const out = [];
   for (let i = 0; i < blocks.length; i += 1) {
@@ -169,6 +176,12 @@ function renderBlocks(blocks = []) {
       out.push(renderGroup(group));
     } else if (block._type === "tabel") out.push(renderTable(block));
     else if (block._type === "insluiten") out.push(renderEmbed(block));
+    else if (block._type === "knop") {
+      const group = [];
+      while (blocks[i]?._type === "knop") group.push(blocks[i++]);
+      i -= 1;
+      out.push(`<div class="info-ctas">${group.map(renderButton).join("")}</div>`);
+    }
     else if (block._type === "formulier") out.push(`<p class="info-form">Hier stond op de oude site een formulier${block.omschrijving ? ` (${esc(block.omschrijving)})` : ""}. Dat formulier moet nog opnieuw gebouwd worden.</p>`);
   }
   return out.join("");
