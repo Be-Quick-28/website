@@ -37,6 +37,29 @@ async function sanity(query, params = {}) {
   return (await response.json()).result;
 }
 
+const LINKS_QUERY = `*[_type == "nieuwsbericht" && defined(link) && !(_id in path("drafts.**"))]{_id, link}`;
+let ownLinks = new Map();
+const linkKey = (url) => String(url ?? "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+let pageSlugs = new Set();
+const PAGES_QUERY = `*[_type == "infopagina" && !(_id in path("drafts.**"))].slug.current`;
+
+function ownHref(url) {
+  const key = linkKey(url);
+  if (ownLinks.has(key)) return ownLinks.get(key);
+  const match = /^bequick28\.nl\/(?:[\w-]+\/)*([\w-]+)$/.exec(key);
+  return match && pageSlugs.has(match[1]) ? `pagina.html?p=${encodeURIComponent(match[1])}` : undefined;
+}
+
+async function loadOwnLinks() {
+  try {
+    const [rows, slugs] = await Promise.all([sanity(LINKS_QUERY), sanity(PAGES_QUERY)]);
+    pageSlugs = new Set(slugs);
+    ownLinks = new Map(rows.map((row) => [linkKey(row.link), `pagina.html?bericht=${encodeURIComponent(row._id)}`]));
+  } catch (error) {
+    console.error("Eigen berichtlinks niet geladen, links naar de oude site blijven staan", error);
+  }
+}
+
 function safeHref(href) {
   const value = String(href ?? "").trim();
   if (/^(https?:|mailto:|tel:|#|[a-z0-9-]+\.html)/i.test(value)) return value;
@@ -58,7 +81,7 @@ function renderSpans(block) {
         else if (mark === "em") html = `<em>${html}</em>`;
         else if (mark === "underline") html = `<u>${html}</u>`;
         else if (defs[mark]?._type === "link") {
-          const href = safeHref(defs[mark].href);
+          const href = ownHref(defs[mark].href) ?? safeHref(defs[mark].href);
           if (href) html = `<a ${linkAttrs(href)}>${html}</a>`;
         }
       }
@@ -285,6 +308,48 @@ async function renderPage(slug) {
   window.addEventListener("hashchange", openFromHash);
 }
 
+const ARCHIVE_QUERY = `*[_type == "nieuwsbericht" && !(_id in path("drafts.**"))] | order(datum desc){_id, titel, datum, categorie}`;
+const CATEGORIES = ["Heren 1", "Vrouwen 1", "Senioren", "Jeugd", "Activiteiten", "Clubnieuws"];
+const monthLabel = (iso) => new Date(iso).toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
+const shortDate = (iso) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+
+function renderArchiveList(items) {
+  const months = [];
+  for (const item of items) {
+    const label = item.datum ? monthLabel(item.datum) : "Zonder datum";
+    if (months.at(-1)?.label !== label) months.push({ label, items: [] });
+    months.at(-1).items.push(item);
+  }
+  return months
+    .map(({ label, items: list }) =>
+      `<section class="block news-archive__month"><h2 class="page__kicker">${esc(label)}</h2><ul class="news-archive__list">${list
+        .map((item) => `<li><a href="${esc(articleHref(item))}"><span class="news-archive__date">${item.datum ? esc(shortDate(item.datum)) : ""}</span><span class="news-archive__title">${esc(item.titel)}</span><span class="news-archive__cat">${esc(item.categorie || "Clubnieuws")}</span></a></li>`)
+        .join("")}</ul></section>`,
+    )
+    .join("");
+}
+
+async function renderArchive() {
+  const items = await sanity(ARCHIVE_QUERY);
+  document.title = "Nieuws | Be Quick '28";
+  document.querySelector("[data-info-kicker]").textContent = "Nieuws";
+  document.querySelector("[data-info-title]").textContent = "Alle berichten";
+  document.querySelector("[data-info-nav]")?.remove();
+  const present = CATEGORIES.filter((cat) => items.some((item) => (item.categorie || "Clubnieuws") === cat));
+  const body = document.querySelector("[data-info-body]");
+  body.innerHTML = `<div class="news-archive"><div class="news-archive__filter" role="group" aria-label="Filter op categorie">${["Alles", ...present]
+    .map((cat, i) => `<button type="button" data-cat="${esc(cat)}" aria-pressed="${i === 0}">${esc(cat)}</button>`)
+    .join("")}</div><div data-archive-list>${renderArchiveList(items)}</div></div>`;
+  body.querySelector(".news-archive__filter").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-cat]");
+    if (!button) return;
+    const cat = button.dataset.cat;
+    body.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    const shown = cat === "Alles" ? items : items.filter((item) => (item.categorie || "Clubnieuws") === cat);
+    body.querySelector("[data-archive-list]").innerHTML = renderArchiveList(shown);
+  });
+}
+
 async function renderIndex(message = "") {
   const pages = await sanity(INDEX_QUERY);
   const groups = MENU_ORDER.map((menu) => [menu, pages.filter((p) => p.menu === menu)]).filter(([, list]) => list.length);
@@ -302,7 +367,7 @@ async function renderIndex(message = "") {
       .join("")}</div>`;
 }
 
-const articleHref = (item) => (item.heeftTekst ? `pagina.html?bericht=${encodeURIComponent(item._id)}` : safeHref(item.link));
+const articleHref = (item) => `pagina.html?bericht=${encodeURIComponent(item._id)}`;
 const longDate = (iso) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 function renderArticleBody(article) {
@@ -310,11 +375,7 @@ function renderArticleBody(article) {
   const date = meta ? `<p class="info-source">${esc(meta)}</p>` : "";
   const intro = article.samenvatting ? `<p><strong>${esc(article.samenvatting)}</strong></p>` : "";
   const photo = article.foto?.url ? renderImage(article.foto, "foto", false) : "";
-  const body = article.tekst?.length
-    ? renderBlocks(article.tekst)
-    : safeHref(article.link)
-      ? `<p><a ${linkAttrs(safeHref(article.link))}>Lees het volledige bericht</a></p>`
-      : "";
+  const body = article.tekst?.length ? renderBlocks(article.tekst) : "";
   return `<section class="info-part"><div class="info-text">${date}${photo}${intro}${body}</div></section>`;
 }
 
@@ -358,13 +419,16 @@ const params = new URLSearchParams(location.search);
 const slug = params.get("p");
 const articleId = params.get("bericht");
 const isPreview = params.has("voorbeeld") && window.parent !== window;
-const start = isPreview && articleId === "voorbeeld"
-  ? Promise.resolve(startArticlePreview())
+const route = () => isPreview && articleId === "voorbeeld"
+  ? startArticlePreview()
   : articleId
     ? renderArticle(articleId)
-    : slug
-      ? renderPage(slug)
+    : params.has("nieuws")
+      ? renderArchive()
+      : slug
+        ? renderPage(slug)
       : renderIndex();
+const start = loadOwnLinks().then(route);
 start.catch((error) => {
   console.error("Pagina niet geladen:", error);
   document.querySelector("[data-info-body]").innerHTML = '<p class="sl-empty">Deze pagina kon niet geladen worden. Probeer het later opnieuw.</p>';

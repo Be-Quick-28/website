@@ -67,7 +67,7 @@ async function fetchContent() {
   return result;
 }
 
-const newsHref = (item) => (item.heeftTekst ? `pagina.html?bericht=${encodeURIComponent(item._id)}` : safeUrl(item.link));
+const newsHref = (item) => (item._id ? `pagina.html?bericht=${encodeURIComponent(item._id)}` : safeUrl(item.link));
 
 function renderLead(lead) {
   const target = document.querySelector("[data-news-lead]");
