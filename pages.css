@@ -163,6 +163,9 @@ body:not(.is-overview) .team-kicker { display: none; }
 .info-img img { display: block; height: auto; }
 .info-img--foto img { border-radius: 8px; box-shadow: 0 6px 18px -8px hsl(10 30% 15% / 0.45); filter: saturate(0.92) contrast(1.05); transition: filter 0.25s ease, transform 0.35s ease; }
 .info-img--foto .zoom:hover img { filter: none; }
+.info-img figcaption { margin-top: 0.45rem; font-size: 0.85rem; line-height: 1.4; color: hsl(10 10% 38%); }
+.info-gallery .info-img { overflow: visible; }
+.info-gallery .info-img .zoom { display: block; overflow: hidden; border-radius: 8px; }
 .info-img--small { float: right; width: min(14rem, 42%); margin: 0.3rem 0 var(--sc-4) var(--sc-5); }
 .info-img--links { float: left; margin: 0.3rem var(--sc-5) var(--sc-4) 0; }
 .info-img--rechts { float: right; }

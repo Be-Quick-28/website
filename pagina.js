@@ -23,7 +23,7 @@ const INDEX_QUERY = `*[_type == "infopagina" && menu != "Niet in menu"] | order(
 const IMAGE_FIELDS = `"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height`;
 const ARTICLE_QUERY = `*[_type == "nieuwsbericht" && _id == $id][0]{
   _id, titel, datum, categorie, samenvatting, link,
-  foto{alt, ${IMAGE_FIELDS}},
+  foto{alt, onderschrift, ${IMAGE_FIELDS}},
   tekst[]{..., _type == "image" => {${IMAGE_FIELDS}}}
 }`;
 const RECENT_QUERY = `*[_type == "nieuwsbericht" && _id != $id] | order(datum desc)[0...6]{_id, titel, link, "heeftTekst": defined(tekst[0])}`;
@@ -89,7 +89,8 @@ function renderImage(image, kind, single) {
     : kind === "logo"
       ? img
       : `<button type="button" class="zoom" data-zoom="${esc(image.url)}?w=2000&auto=format" aria-label="Vergroot afbeelding${image.alt ? `: ${esc(image.alt)}` : ""}">${img}</button>`;
-  return `<figure class="info-img info-img--${kind}${small ? " info-img--small" : ""}${side ? ` info-img--${side}` : ""}">${inner}</figure>`;
+  const caption = kind === "foto" && image.onderschrift ? `<figcaption>${esc(image.onderschrift)}</figcaption>` : "";
+  return `<figure class="info-img info-img--${kind}${small ? " info-img--small" : ""}${side ? ` info-img--${side}` : ""}">${inner}${caption}</figure>`;
 }
 
 function renderGroup(group) {
