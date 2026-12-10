@@ -15,7 +15,7 @@ const INSTAGRAM_COUNT = 6;
 const NAV_PLATFORMS = ["instagram", "facebook"];
 
 const IMAGE = `{alt, hotspot, asset->{url}}`;
-const NEWS_FIELDS = `{titel, datum, categorie, samenvatting, link, foto${IMAGE}}`;
+const NEWS_FIELDS = `{_id, titel, datum, categorie, samenvatting, link, "heeftTekst": defined(tekst[0]), foto${IMAGE}}`;
 const QUERY = `{
   "lead": *[_type == "nieuwsbericht"] | order(datum desc)[0]${NEWS_FIELDS},
   "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
@@ -67,14 +67,48 @@ async function fetchContent() {
   return result;
 }
 
+const newsHref = (item) => (item.heeftTekst ? `pagina.html?bericht=${encodeURIComponent(item._id)}` : safeUrl(item.link));
+
 function renderLead(lead) {
   const target = document.querySelector("[data-news-lead]");
   if (!target || !lead) return;
   target.innerHTML = `
-        <a class="sticker news-lead__card is-stuck" href="${esc(safeUrl(lead.link))}">
+        <a class="sticker news-lead__card is-stuck" href="${esc(newsHref(lead))}">
           <img src="${esc(imageUrl(lead.foto, 1800, 1200))}" width="1800" height="1200" alt="${esc(lead.foto?.alt)}">
           <span class="news-lead__text"><span class="tag">${esc(lead.categorie || "Clubnieuws")}</span><strong>${esc(lead.titel)}</strong><em>${esc(lead.samenvatting || longDate(lead.datum))}</em><span class="more">Lees het bericht</span></span>
         </a>`;
+}
+
+const PREVIEW_ORIGINS = ["https://bequick28.sanity.studio", "http://localhost:3333"];
+const isPreview = new URLSearchParams(location.search).has("voorbeeld") && window.parent !== window;
+let previewItem = null;
+let loadedContent = null;
+
+function isValidPreview(item) {
+  return item && typeof item.titel === "string" && (!item.foto || typeof item.foto?.asset?.url === "string");
+}
+
+function applyPreview() {
+  if (!previewItem) return;
+  renderLead({ ...previewItem, heeftTekst: false, link: "#" });
+  if (loadedContent) renderNewsGrid((loadedContent.news ?? []).filter((n) => n._id !== previewItem._id));
+  trimNewsGrid();
+  document.querySelector("[data-news-lead]")?.scrollIntoView({ block: "center" });
+}
+
+function startPreview() {
+  const bar = document.createElement("div");
+  bar.className = "voorbeeld-balk";
+  bar.setAttribute("role", "status");
+  bar.textContent = "Voorbeeld: zo komt het bericht op de voorpagina. Nog niet gepubliceerd? Dan ziet alleen u dit.";
+  document.body.prepend(bar);
+  addEventListener("message", (event) => {
+    if (!PREVIEW_ORIGINS.includes(event.origin) || event.data?.type !== "bq-voorbeeld") return;
+    if (!isValidPreview(event.data.bericht)) return;
+    previewItem = event.data.bericht;
+    applyPreview();
+  });
+  PREVIEW_ORIGINS.forEach((origin) => window.parent.postMessage({ type: "bq-voorbeeld-klaar" }, origin));
 }
 
 function renderNewsGrid(items) {
@@ -84,7 +118,7 @@ function renderNewsGrid(items) {
     .map(
       (item) => `
         <article class="slot">
-          <a class="sticker is-stuck" href="${esc(safeUrl(item.link))}">
+          <a class="sticker is-stuck" href="${esc(newsHref(item))}">
             <img src="${esc(imageUrl(item.foto, 600, 400))}" width="600" height="400" alt="${esc(item.foto?.alt)}" loading="lazy">
             <span class="sticker__label"><span><span class="tag">${esc(item.categorie || "Clubnieuws")}</span><strong>${esc(item.titel)}</strong><em>${esc(longDate(item.datum))}</em></span></span>
           </a>
@@ -456,8 +490,11 @@ function render(content) {
   renderTiers(content.sponsors);
   renderWall(content.sponsors);
   document.documentElement.dataset.content = "sanity";
+  loadedContent = content;
+  applyPreview();
 }
 
+if (isPreview) startPreview();
 startWall();
 trimNewsGrid();
 addEventListener("resize", trimNewsGrid);

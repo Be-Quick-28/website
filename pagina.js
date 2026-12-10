@@ -20,6 +20,15 @@ const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
 }`;
 const INDEX_QUERY = `*[_type == "infopagina" && menu != "Niet in menu"] | order(volgorde asc){titel, menu, ontbreekt, "slug": slug.current}`;
 
+const IMAGE_FIELDS = `"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height`;
+const ARTICLE_QUERY = `*[_type == "nieuwsbericht" && _id == $id][0]{
+  _id, titel, datum, categorie, samenvatting, link,
+  foto{alt, ${IMAGE_FIELDS}},
+  tekst[]{..., _type == "image" => {${IMAGE_FIELDS}}}
+}`;
+const RECENT_QUERY = `*[_type == "nieuwsbericht" && _id != $id] | order(datum desc)[0...6]{_id, titel, link, "heeftTekst": defined(tekst[0])}`;
+const PREVIEW_ORIGINS = ["https://bequick28.sanity.studio", "http://localhost:3333"];
+
 async function sanity(query, params = {}) {
   const search = new URLSearchParams({ query, perspective: "published" });
   for (const [name, value] of Object.entries(params)) search.set(`$${name}`, JSON.stringify(value));
@@ -287,8 +296,69 @@ async function renderIndex(message = "") {
       .join("")}</div>`;
 }
 
-const slug = new URLSearchParams(location.search).get("p");
-(slug ? renderPage(slug) : renderIndex()).catch((error) => {
+const articleHref = (item) => (item.heeftTekst ? `pagina.html?bericht=${encodeURIComponent(item._id)}` : safeHref(item.link));
+const longDate = (iso) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+
+function renderArticleBody(article) {
+  const date = article.datum ? `<p class="info-source">${esc(longDate(article.datum))}</p>` : "";
+  const intro = article.samenvatting ? `<p><strong>${esc(article.samenvatting)}</strong></p>` : "";
+  const photo = article.foto?.url ? renderImage(article.foto, "foto", false) : "";
+  const body = article.tekst?.length
+    ? renderBlocks(article.tekst)
+    : safeHref(article.link)
+      ? `<p><a ${linkAttrs(safeHref(article.link))}>Lees het volledige bericht</a></p>`
+      : "";
+  return `<section class="info-part"><div class="info-text">${date}${photo}${intro}${body}</div></section>`;
+}
+
+function showArticle(article, recent = []) {
+  document.title = `${article.titel} | Be Quick '28`;
+  document.querySelector("[data-info-kicker]").textContent = article.categorie || "Clubnieuws";
+  document.querySelector("[data-info-title]").textContent = article.titel;
+  const nav = document.querySelector("[data-info-nav]");
+  if (nav) {
+    const links = recent.map((item) => [articleHref(item), item.titel]).filter(([href]) => href);
+    nav.innerHTML = links.length ? `<p class="page__kicker">Meer nieuws</p><ul>${links.map(([href, titel]) => `<li><a ${linkAttrs(href)}>${esc(titel)}</a></li>`).join("")}</ul>` : "";
+  }
+  document.querySelector("[data-info-body]").innerHTML = renderArticleBody(article);
+  setupZoom();
+}
+
+async function renderArticle(id) {
+  const [article, recent] = await Promise.all([sanity(ARTICLE_QUERY, { id }), sanity(RECENT_QUERY, { id })]);
+  if (!article) return renderIndex("Dit bericht bestaat niet (meer).");
+  showArticle(article, recent);
+}
+
+function isValidPreview(item) {
+  return item && typeof item.titel === "string" && (!item.tekst || Array.isArray(item.tekst));
+}
+
+function startArticlePreview() {
+  const bar = document.createElement("div");
+  bar.className = "voorbeeld-balk";
+  bar.setAttribute("role", "status");
+  bar.textContent = "Voorbeeld: zo komt het bericht op de site. Nog niet gepubliceerd? Dan ziet alleen u dit.";
+  document.body.prepend(bar);
+  addEventListener("message", (event) => {
+    if (!PREVIEW_ORIGINS.includes(event.origin) || event.data?.type !== "bq-voorbeeld") return;
+    if (isValidPreview(event.data.bericht)) showArticle(event.data.bericht);
+  });
+  PREVIEW_ORIGINS.forEach((origin) => window.parent.postMessage({ type: "bq-voorbeeld-klaar" }, origin));
+}
+
+const params = new URLSearchParams(location.search);
+const slug = params.get("p");
+const articleId = params.get("bericht");
+const isPreview = params.has("voorbeeld") && window.parent !== window;
+const start = isPreview && articleId === "voorbeeld"
+  ? Promise.resolve(startArticlePreview())
+  : articleId
+    ? renderArticle(articleId)
+    : slug
+      ? renderPage(slug)
+      : renderIndex();
+start.catch((error) => {
   console.error("Pagina niet geladen:", error);
   document.querySelector("[data-info-body]").innerHTML = '<p class="sl-empty">Deze pagina kon niet geladen worden. Probeer het later opnieuw.</p>';
 });

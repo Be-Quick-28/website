@@ -13,3 +13,5 @@
   .tier2--brons { --cols: 3; --tile-h: 5.25rem; }
   .spons2__bottom .tier2--website ul li { width: 13rem; }
 }
+
+.voorbeeld-balk{position:fixed;top:0;left:0;right:0;z-index:9999;background:#111;color:#fff;font:600 14px/1.4 Geist,system-ui,sans-serif;padding:8px 16px;text-align:center;border-bottom:3px solid #d9001b}
