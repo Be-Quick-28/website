@@ -164,6 +164,9 @@ body:not(.is-overview) .team-kicker { display: none; }
 .info-img--foto img { border-radius: 8px; box-shadow: 0 6px 18px -8px hsl(10 30% 15% / 0.45); filter: saturate(0.92) contrast(1.05); transition: filter 0.25s ease, transform 0.35s ease; }
 .info-img--foto .zoom:hover img { filter: none; }
 .info-img--small { float: right; width: min(14rem, 42%); margin: 0.3rem 0 var(--sc-4) var(--sc-5); }
+.info-img--links { float: left; margin: 0.3rem var(--sc-5) var(--sc-4) 0; }
+.info-img--rechts { float: right; }
+.info-img--links img, .info-img--rechts img { aspect-ratio: auto !important; }
 .info-img--small img { width: 100%; max-width: 100% !important; aspect-ratio: 3 / 4; object-fit: cover; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; }
 .info-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--sc-3); margin: 0 0 var(--sc-5); clear: both; }
@@ -191,6 +194,7 @@ body:not(.is-overview) .team-kicker { display: none; }
 .lightbox__close { right: 2vw; top: 2vh; }
 @media (max-width: 700px) {
   .info-img--small { width: 44%; margin-left: var(--sc-3); }
+  .info-img--links { margin-left: 0; margin-right: var(--sc-3); }
   .info-icons { margin-left: var(--sc-3); }
   .info-icon { width: 3.5rem; height: 3.5rem; border-radius: 14px; }
   .info-icon svg { width: 1.9rem; height: 1.9rem; }

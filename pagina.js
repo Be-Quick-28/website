@@ -69,13 +69,17 @@ function renderSpans(block) {
 
 const TEXT_TAGS = { normal: "p", h2: "h2", h3: "h3", h4: "h4", blockquote: "blockquote" };
 
+const SIDES = ["links", "rechts"];
+const isSide = (block) => SIDES.includes(block?.plaatsing);
+
 const kindOf = (block) => (block._type === "icoon" ? "icoon" : block.weergave || "foto");
 
 function renderImage(image, kind, single) {
   if (!image.url) return "";
   const natural = image.w ?? IMAGE_WIDTH;
   const isPortrait = (image.h ?? 0) > natural * PORTRAIT_RATIO;
-  const small = kind === "foto" && single && (natural < SMALL_PHOTO || isPortrait);
+  const side = kind === "foto" && single && SIDES.includes(image.plaatsing) ? image.plaatsing : null;
+  const small = side !== null || (kind === "foto" && single && (natural < SMALL_PHOTO || isPortrait));
   const width = kind === "foto" ? Math.min(Math.round(natural * UPSCALE), IMAGE_WIDTH) : Math.min(natural, IMAGE_WIDTH);
   const style = kind === "logo" ? "" : ` style="max-width:min(100%, ${width}px)"`;
   const img = `<img src="${esc(image.url)}?w=${IMAGE_WIDTH}&auto=format" alt="${esc(image.alt)}" loading="lazy"${style}>`;
@@ -85,7 +89,7 @@ function renderImage(image, kind, single) {
     : kind === "logo"
       ? img
       : `<button type="button" class="zoom" data-zoom="${esc(image.url)}?w=2000&auto=format" aria-label="Vergroot afbeelding${image.alt ? `: ${esc(image.alt)}` : ""}">${img}</button>`;
-  return `<figure class="info-img info-img--${kind}${small ? " info-img--small" : ""}">${inner}</figure>`;
+  return `<figure class="info-img info-img--${kind}${small ? " info-img--small" : ""}${side ? ` info-img--${side}` : ""}">${inner}</figure>`;
 }
 
 function renderGroup(group) {
@@ -180,7 +184,8 @@ function renderBlocks(blocks = []) {
     } else if (block._type === "image" || block._type === "icoon") {
       const kind = kindOf(block);
       const group = [];
-      while ((blocks[i]?._type === "image" || blocks[i]?._type === "icoon") && kindOf(blocks[i]) === kind) group.push(blocks[i++]);
+      if (isSide(block)) group.push(blocks[i++]);
+      else while ((blocks[i]?._type === "image" || blocks[i]?._type === "icoon") && kindOf(blocks[i]) === kind && !isSide(blocks[i])) group.push(blocks[i++]);
       i -= 1;
       out.push(renderGroup(group));
     } else if (block._type === "tabel") out.push(renderTable(block));
