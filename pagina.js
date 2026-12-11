@@ -7,7 +7,7 @@ const IMAGE_WIDTH = 1200;
 const SMALL_PHOTO = 420;
 const UPSCALE = 1.5;
 const PORTRAIT_RATIO = 1.1;
-const EMBED_HOSTS = ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "www.google.com", "calendar.google.com", "maps.google.com"];
+const EMBED_HOSTS = ["www.youtube.com", "youtube.com", "youtu.be", "www.youtube-nocookie.com", "www.google.com", "calendar.google.com", "maps.google.com"];
 const MENU_ORDER = ["Wedstrijden", "Lid worden", "Club", "Sponsoren", "Contact", "Footer"];
 const EXTRA_LINKS = {
   Wedstrijden: [{ titel: "Programma en uitslagen", href: "wedstrijden.html" }, { titel: "Teams en standen", href: "team.html" }],
@@ -157,6 +157,14 @@ function renderTable(table) {
   return `<div class="info-table${wide}"><table>${head}<tbody>${body}</tbody></table></div>`;
 }
 
+const YOUTUBE_ID = /^[\w-]{11}$/;
+
+function noCookie(url) {
+  if (!url.hostname.includes("youtu")) return url;
+  const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") ?? url.pathname.split("/").filter(Boolean).pop();
+  return YOUTUBE_ID.test(id ?? "") ? new URL(`https://www.youtube-nocookie.com/embed/${id}`) : url;
+}
+
 function renderEmbed(embed) {
   let url;
   try {
@@ -165,6 +173,7 @@ function renderEmbed(embed) {
     return "";
   }
   if (url.protocol !== "https:" || !EMBED_HOSTS.includes(url.hostname)) return `<p><a ${linkAttrs(embed.url)}>${esc(embed.titel || embed.url)}</a></p>`;
+  url = noCookie(url);
   const kind = url.hostname.includes("youtube") ? "video" : url.pathname.includes("calendar") || url.hostname.startsWith("calendar") ? "agenda" : "kaart";
   return `<div class="info-embed info-embed--${kind}"><iframe src="${esc(url.href)}" title="${esc(embed.titel || kind)}" loading="lazy" allowfullscreen></iframe></div>`;
 }
