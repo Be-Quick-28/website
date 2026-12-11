@@ -20,6 +20,7 @@ const NEWS_FIELDS = `{_id, titel, datum, categorie, samenvatting, link, "heeftTe
 const QUERY = `{
   "lead": *[_type == "nieuwsbericht"] | order(datum desc)[0]${NEWS_FIELDS},
   "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
+  "pupilBericht": *[_type == "nieuwsbericht" && (_id match "pupil-*" || titel match "pupil van de week")] | order(datum desc)[0]{_id, titel, foto${IMAGE}},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},
   "results": *[_type == "wedstrijd" && defined(doelpuntenBeQuick)] | order(aftrap desc)[0...${RESULTS_COUNT}]{tegenstander, locatie, doelpuntenBeQuick, doelpuntenTegenstander, "team": team->korteNaam},
@@ -193,11 +194,18 @@ function fillSwap(item, foto, caption) {
   item.querySelector(".swap__cap").innerHTML = caption;
 }
 
-function renderSpotlight(page, news) {
+const PUPIL_SUFFIX = /\s+is\s+pupil\s+van\s+de\s+week\s*$/i;
+
+function pupilFromPost(post, fallback) {
+  if (!hasPhoto(post)) return fallback;
+  return { tonen: fallback?.tonen, naam: post.titel.replace(PUPIL_SUFFIX, ""), foto: post.foto };
+}
+
+function renderSpotlight(page, news, pupilPost) {
   const figure = document.querySelector(".sticker--swap");
   if (!figure) return;
   const items = [...figure.querySelectorAll(".swap")];
-  const people = [page?.pupil, page?.vrijwilliger]
+  const people = [pupilFromPost(pupilPost, page?.pupil), page?.vrijwilliger]
     .map((person, i) => ({ ...person, label: SPOTLIGHT_LABELS[i] }))
     .filter((person) => person.tonen !== false && hasPhoto(person));
   const single = hasPhoto(page?.plaatje03) ? page.plaatje03 : people.length ? null : newsPlaatje(news?.[1]);
@@ -363,8 +371,8 @@ const ICONS = {
 };
 const PLATFORM_NAMES = { instagram: "Instagram", facebook: "Facebook", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube" };
 
-function renderOpening(page, lead, news) {
-  const auto = [newsPlaatje(lead), newsPlaatje(news?.[0])];
+function renderOpening(page, lead, news, pupilPost) {
+  const auto = [lead, ...(news ?? [])].filter((item) => item && item._id !== pupilPost?._id).slice(0, 2).map(newsPlaatje);
   const chosen = [page?.plaatje01, page?.plaatje02];
   document.querySelectorAll("[data-opening]").forEach((figure) => {
     const index = Number(figure.dataset.opening);
@@ -465,7 +473,7 @@ function renderSponsorFilm(url) {
 }
 
 function render(content) {
-  renderOpening(content.page, content.lead, content.news);
+  renderOpening(content.page, content.lead, content.news, content.pupilBericht);
   renderSocials(content.page?.socials);
   renderInstagram(content.page);
   renderLead(content.lead);
@@ -477,7 +485,7 @@ function render(content) {
     renderResults(content.results);
   }
   renderNotice(content.page);
-  renderSpotlight(content.page, content.news);
+  renderSpotlight(content.page, content.news, content.pupilBericht);
   renderMemberLinks(content.page?.snelkoppelingen);
   renderEditors(content.page?.redactie);
   renderSocialChips(content.page?.socials);
