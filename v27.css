@@ -19,3 +19,8 @@
 #club .club__plek { margin-top: var(--sc-8); }
 #club .club__plek .sc-display--md { font-size: var(--sc-t-xl); }
 .spons2__bottom .tier2__all { grid-column: 1 / -1; margin: var(--sc-2) 0 0; }
+
+#club .doubt { background: #e3241b; color: #fff; }
+#club .doubt p { color: #fff; }
+#club .doubt .btn--accent { background: #fff; color: #141010; }
+#club .doubt .btn--accent:hover { background: #f3ece8; color: #141010; }
