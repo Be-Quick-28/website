@@ -1,6 +1,6 @@
 const ENDPOINT = "/.netlify/functions/pupil-van-de-week";
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-const MIN_PHOTO_PX = 800;
+const MIN_PHOTO_WIDTH = 900;
 
 const form = document.querySelector("[data-pupil-form]");
 const status = document.querySelector("[data-pupil-status]");
@@ -27,8 +27,8 @@ async function checkPhoto(photo) {
   if (!photo) return "";
   if (photo.size > MAX_PHOTO_BYTES) return "De foto is groter dan 10 MB. Kies een kleinere foto.";
   const size = await photoSize(photo);
-  if (size && Math.min(size.width, size.height) < MIN_PHOTO_PX) {
-    return `De foto is te klein (${size.width} x ${size.height} pixels). Kies een foto van minimaal ${MIN_PHOTO_PX} pixels breed en hoog, bijvoorbeeld het origineel van je telefoon.`;
+  if (size && size.width < MIN_PHOTO_WIDTH) {
+    return `De foto is te klein (${size.width} pixels breed). Kies een foto van minimaal ${MIN_PHOTO_WIDTH} pixels breed, bijvoorbeeld het origineel van je telefoon.`;
   }
   return "";
 }
