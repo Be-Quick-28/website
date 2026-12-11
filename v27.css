@@ -15,3 +15,7 @@
 }
 
 .voorbeeld-balk{position:fixed;top:0;left:0;right:0;z-index:9999;background:#111;color:#fff;font:600 14px/1.4 Geist,system-ui,sans-serif;padding:8px 16px;text-align:center;border-bottom:3px solid #d9001b}
+
+#club .club__plek { margin-top: var(--sc-8); }
+#club .club__plek .sc-display--md { font-size: var(--sc-t-xl); }
+.spons2__bottom .tier2__all { grid-column: 1 / -1; margin: var(--sc-2) 0 0; }

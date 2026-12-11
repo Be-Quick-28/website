@@ -1,5 +1,6 @@
 import { esc } from "./sportlink.js";
 import { icon } from "./iconen.js";
+import { renderSponsorPage } from "./sponsoren.js?v=1";
 
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const IMAGE_WIDTH = 1200;
@@ -10,7 +11,7 @@ const EMBED_HOSTS = ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com
 const MENU_ORDER = ["Wedstrijden", "Lid worden", "Club", "Sponsoren", "Contact", "Footer"];
 const EXTRA_LINKS = {
   Wedstrijden: [{ titel: "Programma en uitslagen", href: "wedstrijden.html" }, { titel: "Teams en standen", href: "team.html" }],
-  Sponsoren: [{ titel: "Onze sponsoren", href: "index.html#sponsoren" }],
+  Sponsoren: [{ titel: "Alle sponsoren", href: "pagina.html?sponsoren" }],
 };
 
 const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
@@ -426,6 +427,8 @@ const route = () => isPreview && articleId === "voorbeeld"
     ? renderArticle(articleId)
     : params.has("nieuws")
       ? renderArchive()
+      : params.has("sponsoren")
+        ? renderSponsorPage(sanity)
       : slug
         ? renderPage(slug)
       : renderIndex();

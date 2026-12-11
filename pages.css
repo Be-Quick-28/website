@@ -291,3 +291,15 @@ body:not(.is-overview) .team-kicker { display: none; }
 .news-archive__cat { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sc-accent, #d4202a); }
 @media (max-width: 700px) { .news-archive__list a { grid-template-columns: 3.8rem minmax(0, 1fr); } .news-archive__cat { grid-column: 2; } }
 
+
+.sponsor-wall ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile-w, 9rem), 1fr)); gap: var(--sc-3); }
+.sponsor-wall li, .sponsor-wall li a { display: grid; place-items: center; }
+.sponsor-wall li { height: var(--tile-h, 5.5rem); padding: var(--sc-3); background: #fff; border: 1px solid var(--sc-hairline); border-radius: 8px; box-sizing: border-box; overflow: hidden; }
+.sponsor-wall li a { width: 100%; height: 100%; }
+.sponsor-wall img { max-width: 100%; max-height: calc(var(--tile-h, 5.5rem) - 1.5rem); width: auto; height: auto; object-fit: contain; }
+.sponsor-wall span { font-family: var(--sc-font-display); font-weight: 800; font-style: italic; text-align: center; font-size: var(--sc-t-sm); }
+.sponsor-wall--hoofd { --tile-w: 15rem; --tile-h: 8rem; }
+.sponsor-wall--goud { --tile-w: 12rem; --tile-h: 7rem; }
+.sponsor-wall--zilver { --tile-w: 10.5rem; --tile-h: 6rem; }
+.sponsor-wall--overig { --tile-w: 8rem; --tile-h: 4.5rem; }
+.sponsor-wall__cta { margin-top: var(--sc-6); font-weight: 600; }
