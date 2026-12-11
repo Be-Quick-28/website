@@ -91,7 +91,7 @@ function renderSpans(block) {
     .join("");
 }
 
-const TEXT_TAGS = { normal: "p", h2: "h2", h3: "h3", h4: "h4", blockquote: "blockquote" };
+const TEXT_TAGS = { normal: "p", h1: "h2", h2: "h2", h3: "h3", h4: "h4", h5: "h4", h6: "h4", blockquote: "blockquote" };
 
 const SIDES = ["links", "rechts"];
 const isSide = (block) => SIDES.includes(block?.plaatsing);
