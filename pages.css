@@ -5,6 +5,7 @@
 .nav__links a[aria-current="page"] { color: var(--sc-accent); }
 .page__head { margin-bottom: var(--sc-7); }
 .page__head .sc-body { max-width: 40rem; color: var(--paper-soft); margin-top: var(--sc-3); }
+.page__head .sc-display--lg { font-size: var(--sc-t-xl); }
 .page__kicker { font-size: var(--sc-t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-accent); margin: 0 0 var(--sc-2); }
 .block { background: #fff; border-radius: 6px; border-top: 4px solid var(--sc-accent); padding: var(--sc-5) var(--sc-6); margin-bottom: var(--sc-6); box-shadow: 0 1px 2px hsl(10 18% 22% / 0.12); }
 .block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sc-3); margin-bottom: var(--sc-4); }
@@ -81,11 +82,15 @@ body:not(.is-overview) .team-kicker { display: none; }
 
 /* Infopagina's uit Sanity */
 .info { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--sc-7); align-items: start; }
-.info-nav { position: sticky; top: 7rem; font-size: var(--sc-t-sm); }
+.info-nav { position: sticky; top: 7rem; font-size: var(--sc-t-sm); background: #fff; border: 1px solid var(--sc-hairline); border-radius: 10px; padding: var(--sc-4); align-self: start; }
 .info-nav ul { list-style: none; margin: 0 0 var(--sc-5); padding: 0; border-left: 2px solid var(--sc-hairline); }
-.info-nav li a { display: block; padding: 5px 0 5px var(--sc-3); color: var(--paper-ink); text-decoration: none; margin-left: -2px; border-left: 2px solid transparent; }
+.info-nav li a { display: block; padding: 8px 0 8px var(--sc-3); line-height: 1.35; color: var(--paper-ink); text-decoration: none; margin-left: -2px; border-left: 2px solid transparent; }
 .info-nav li a:hover { color: var(--sc-accent); }
 .info-nav li a[aria-current="page"] { border-left-color: var(--sc-accent); color: var(--sc-accent); font-weight: 700; }
+.info-nav ul.info-nav__sub { margin: 0 0 var(--sc-2) var(--sc-3); border-left: 2px solid var(--sc-hairline); }
+.info-nav__sub li a { padding: 5px 0 5px var(--sc-3); font-size: 0.92em; color: var(--paper-soft); }
+.info-nav__sub li a:hover { color: var(--sc-accent); }
+.info-nav > ul:last-child { margin-bottom: 0; }
 .info-nav__label { font-size: var(--sc-t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-soft); margin: 0 0 var(--sc-2); }
 .info-missing { background: #fff6e0; border: 2px dashed #d99a00; border-radius: 6px; padding: var(--sc-4) var(--sc-5); margin-bottom: var(--sc-6); }
 .info-missing strong { display: block; font-size: var(--sc-t-xs); letter-spacing: 0.08em; text-transform: uppercase; color: #8a5a00; margin-bottom: var(--sc-2); }
@@ -135,7 +140,10 @@ body:not(.is-overview) .team-kicker { display: none; }
 .info-body:has(> .info-index), .info-body:has(> .news-archive) { grid-column: 1 / -1; }
 @media (max-width: 900px) {
   .info { grid-template-columns: minmax(0, 1fr); gap: var(--sc-5); }
-  .info-nav { position: static; }
+  .info-nav { position: static; background: none; border: 0; padding: 0; }
+  .info-nav li:has(> .info-nav__sub) { display: contents; }
+  .info-nav ul.info-nav__sub { flex-basis: 100%; margin: 2px 0 6px; padding-left: var(--sc-3); border-left: 2px solid var(--sc-accent); }
+  .info-nav__sub li a { padding: 4px 10px; font-size: 0.85em; }
   .info-nav ul { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin-bottom: var(--sc-3); }
   .info-nav li a { border: 1px solid var(--sc-hairline); border-radius: 99px; padding: 5px 12px; margin: 0; background: #fff; }
   .info-nav li a[aria-current="page"] { background: var(--sc-accent); color: #fff; border-color: var(--sc-accent); }
@@ -148,7 +156,7 @@ body:not(.is-overview) .team-kicker { display: none; }
 .info-index .sc-display--md { font-size: var(--sc-t-lg); margin: 0 0 var(--sc-3); }
 .info-part > .sc-display--md { overflow-wrap: break-word; }
 @media (max-width: 700px) {
-  .page__head .sc-display--lg { font-size: min(3rem, 7.4vw); overflow-wrap: break-word; hyphens: auto; }
+  .page__head .sc-display--lg { font-size: min(var(--sc-t-xl), 7.4vw); overflow-wrap: break-word; hyphens: auto; }
   .info-table--wide thead { display: none; }
   .info-table--wide table, .info-table--wide tbody, .info-table--wide tr, .info-table--wide td { display: block; min-width: 0; }
   .info-table--wide tr { padding: var(--sc-2) 0; border-bottom: 1px solid var(--sc-hairline); }
@@ -282,3 +290,4 @@ body:not(.is-overview) .team-kicker { display: none; }
 .news-archive__date { font-size: 0.85rem; color: hsl(10 10% 38%); }
 .news-archive__cat { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sc-accent, #d4202a); }
 @media (max-width: 700px) { .news-archive__list a { grid-template-columns: 3.8rem minmax(0, 1fr); } .news-archive__cat { grid-column: 2; } }
+

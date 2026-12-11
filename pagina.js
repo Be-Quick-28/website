@@ -243,13 +243,14 @@ function renderSideNav(page, slug) {
     ...page.zusjes.map((p) => ({ titel: p.titel, href: `pagina.html?p=${p.slug}`, current: p.slug === slug })),
     ...(EXTRA_LINKS[page.menu] ?? []),
   ];
-  const toc =
+  const sub =
     page.onderdelen.length > 1
-      ? `<p class="info-nav__label">Op deze pagina</p><ul>${page.onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
+      ? `<ul class="info-nav__sub" aria-label="Op deze pagina">${page.onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
       : "";
+  const hasCurrent = links.some((l) => l.current);
   return `<p class="info-nav__label">${esc(page.menu === "Footer" ? "Overig" : page.menu)}</p><ul>${links
-    .map((l) => `<li><a href="${esc(l.href)}"${l.current ? ' aria-current="page"' : ""}>${esc(l.titel)}</a></li>`)
-    .join("")}</ul>${toc}`;
+    .map((l) => `<li><a href="${esc(l.href)}"${l.current ? ' aria-current="page"' : ""}>${esc(l.titel)}</a>${l.current ? sub : ""}</li>`)
+    .join("")}</ul>${!hasCurrent && sub ? `<p class="info-nav__label">Op deze pagina</p>${sub}` : ""}`;
 }
 
 function setupZoom() {
