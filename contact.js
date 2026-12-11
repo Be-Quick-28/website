@@ -1,4 +1,4 @@
-const FORM_NAME = "contact";
+const FORM_NAME = "bequick-contact";
 const SUBJECTS = ["Algemene vraag", "Lid worden of proeftraining", "Jeugd", "Sponsoring", "Kantine en verhuur", "Website"];
 
 const encode = (data) => new URLSearchParams(data).toString();

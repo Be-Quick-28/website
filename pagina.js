@@ -1,7 +1,7 @@
 import { esc } from "./sportlink.js";
 import { icon } from "./iconen.js";
 import { renderSponsorPage } from "./sponsoren.js?v=1";
-import { contactFormHtml, setupContactForm } from "./contact.js?v=1";
+import { contactFormHtml, setupContactForm } from "./contact.js?v=2";
 
 const CONTACT_SLUG = "contactpersonen";
 
