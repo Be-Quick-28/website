@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="v24.css">
 <link rel="stylesheet" href="v25.css?v=2">
 <link rel="stylesheet" href="v26.css?v=9">
-<link rel="stylesheet" href="pages.css?v=27">
+<link rel="stylesheet" href="pages.css?v=28">
 <link rel="stylesheet" href="menu.css?v=1">
 </head>
 <body data-page="pupil">
@@ -52,6 +52,7 @@
     </header>
     <div class="pupil">
       <p class="pupil__intro">Ben jij pupil van de week? Vul samen met je ouder of verzorger de vragen in en stuur een leuke foto mee. De redactie zet het daarna op de site.</p>
+      <p class="pupil__note"><strong>Voor ouders en verzorgers:</strong> op de dag dat je kind pupil van de week is, verwachten we jou en je kind om 13.45 uur in de bestuurskamer.</p>
       <form class="pupil-form" data-pupil-form novalidate>
         <div class="pupil-form__grid">
         <label class="pupil-form__field"><span>Naam <em>*</em></span><input name="naam" type="text" maxlength="200" required placeholder="Voor- en achternaam" autocomplete="name"></label>
@@ -71,7 +72,7 @@
         <label class="pupil-form__field"><span>Mooiste voetbalmoment</span><input name="moment" type="text" maxlength="200"></label>
         <label class="pupil-form__field"><span>Voorspelde uitslag</span><input name="uitslag" type="text" maxlength="200" placeholder="Bijvoorbeeld 2-1 voor Be Quick"></label>
         </div>
-        <label class="pupil-form__field pupil-form__photo"><span>Foto</span><input name="foto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><small>JPG, PNG of HEIC, maximaal 10 MB. Liefst een foto in Be Quick-tenue.</small></label>
+        <label class="pupil-form__field pupil-form__photo"><span>Foto</span><input name="foto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><small>Een duidelijke portretfoto van je kind, liefst in Be Quick-tenue. Geen actiefoto. Minimaal 800 pixels breed en hoog, maximaal 10 MB (JPG, PNG of HEIC).</small></label>
         <label class="pupil-form__trap" aria-hidden="true">Laat leeg <input name="website" tabindex="-1" autocomplete="off"></label>
         <input type="hidden" name="gestart" data-gestart>
         <label class="pupil-form__check"><input type="checkbox" name="toestemming" value="ja" required><span>Ik ben ouder of verzorger en geef toestemming om deze antwoorden en de foto op de website van Be Quick '28 te plaatsen. <em>*</em></span></label>
@@ -118,7 +119,7 @@
     </div>
   </footer>
 </main>
-<script src="pupil.js?v=1" type="module"></script>
+<script src="pupil.js?v=2" type="module"></script>
 <script src="menu.js?v=1" type="module"></script>
 </body>
 </html>

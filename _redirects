@@ -1,4 +1,5 @@
 # Oude WordPress-adressen naar de nieuwe site. Gemaakt met scripts/doorverwijzingen.ts in de Studio-map.
+/pupil-van-de-week  /pupil-van-de-week.html  200
 /aanvraag-offerte-teamsponsor  /pagina.html?p=sponsor-worden#aanvraag-offerte-teamsponsor  301!
 /activiteiten/algemene-leden-vergadering-op-maandag-24-november-as  /pagina.html?bericht=oud-24119  301!
 /activiteiten/bijzondere-alv-op-woensdag-7-oktober  /pagina.html?bericht=oud-25668  301!
