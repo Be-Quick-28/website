@@ -50,6 +50,7 @@
   var shownYear = '';
 
   function updateYear(vw) {
+    years = Array.prototype.slice.call(document.querySelectorAll('[data-year]'));
     if (!yearEl || !years.length) return;
     var centre = vw * 0.5;
     var best = years[0];
