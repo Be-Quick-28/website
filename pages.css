@@ -325,3 +325,7 @@ body:not(.is-overview) .team-kicker { display: none; }
 .pupil-form__status[data-kind="error"] { color: var(--sc-accent); font-weight: 600; }
 .pupil-form .btn { justify-self: start; }
 @media (max-width: 640px) { .pupil-form__grid { grid-template-columns: 1fr; } .pupil-form { padding: var(--sc-4); } }
+
+.info-video { margin: var(--sc-4) 0; }
+.info-video video { display: block; width: 100%; max-height: 80vh; background: #000; border-radius: 8px; }
+.info-video figcaption { margin-top: 0.45rem; font-size: 0.85rem; line-height: 1.4; color: hsl(10 10% 38%); }

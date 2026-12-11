@@ -25,7 +25,7 @@ const IMAGE_FIELDS = `"url": asset->url, "w": asset->metadata.dimensions.width, 
 const ARTICLE_QUERY = `*[_type == "nieuwsbericht" && _id == $id][0]{
   _id, titel, datum, auteur, categorie, samenvatting, link,
   foto{alt, onderschrift, ${IMAGE_FIELDS}},
-  tekst[]{..., _type == "image" => {${IMAGE_FIELDS}}}
+  tekst[]{..., _type == "image" => {${IMAGE_FIELDS}}, _type == "video" => {"url": asset->url}}
 }`;
 const RECENT_QUERY = `*[_type == "nieuwsbericht" && _id != $id] | order(datum desc)[0...6]{_id, titel, link, "heeftTekst": defined(tekst[0])}`;
 const PREVIEW_ORIGINS = ["https://bequick28.sanity.studio", "http://localhost:3333"];
@@ -169,6 +169,14 @@ function renderEmbed(embed) {
   return `<div class="info-embed info-embed--${kind}"><iframe src="${esc(url.href)}" title="${esc(embed.titel || kind)}" loading="lazy" allowfullscreen></iframe></div>`;
 }
 
+const VIDEO_SOURCE = /^https:\/\/cdn\.sanity\.io\/files\/19o0pdrn\/production\/[\w-]+\.(mp4|mov|webm)$/i;
+
+function renderVideo(video) {
+  if (!VIDEO_SOURCE.test(video.url ?? "")) return "";
+  const caption = video.onderschrift ? `<figcaption>${esc(video.onderschrift)}</figcaption>` : "";
+  return `<figure class="info-video"><video src="${esc(video.url)}#t=0.1" controls playsinline preload="metadata"></video>${caption}</figure>`;
+}
+
 function renderList(items) {
   let html = "";
   const stack = [];
@@ -215,6 +223,7 @@ function renderBlocks(blocks = []) {
       out.push(renderGroup(group));
     } else if (block._type === "tabel") out.push(renderTable(block));
     else if (block._type === "insluiten") out.push(renderEmbed(block));
+    else if (block._type === "video") out.push(renderVideo(block));
     else if (block._type === "knop") {
       const group = [];
       while (blocks[i]?._type === "knop") group.push(blocks[i++]);
