@@ -1,6 +1,9 @@
 import { esc } from "./sportlink.js";
 import { icon } from "./iconen.js";
 import { renderSponsorPage } from "./sponsoren.js?v=1";
+import { contactFormHtml, setupContactForm } from "./contact.js?v=1";
+
+const CONTACT_SLUG = "contactpersonen";
 
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const IMAGE_WIDTH = 1200;
@@ -319,7 +322,8 @@ async function renderPage(slug) {
   document.querySelector("[data-info-title]").textContent = page.titel;
   document.querySelector("[data-info-nav]").innerHTML = renderSideNav(page, slug);
   document.querySelector("[data-info-body]").innerHTML =
-    (page.ontbreekt ? notice(page.ontbreekt) : "") + (page.onderdelen ?? []).map((s, i) => renderSection(s, page, i)).join("");
+    (page.ontbreekt ? notice(page.ontbreekt) : "") + (page.onderdelen ?? []).map((s, i) => renderSection(s, page, i)).join("") + (slug === CONTACT_SLUG ? contactFormHtml() : "");
+  setupContactForm();
   for (const link of document.querySelectorAll('.nav__links a[href^="pagina.html"]')) {
     if (page.zusjes.some((p) => link.getAttribute("href") === `pagina.html?p=${p.slug}`)) link.setAttribute("aria-current", "page");
   }
