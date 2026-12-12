@@ -333,7 +333,9 @@ function startWall() {
   let start = 0;
   showWallSet(items, start);
   if (items.length <= WALL_SIZE || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const wall = list.closest(".wall") ?? list;
   wallTimer = setInterval(() => {
+    if (document.hidden || document.documentElement.dataset.motion === "paused" || wall.matches(":hover, :focus-within")) return;
     list.classList.add("is-fading");
     setTimeout(() => {
       start = start + WALL_SIZE >= items.length ? 0 : start + WALL_SIZE;

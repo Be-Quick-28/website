@@ -75,3 +75,7 @@
 .tier2 { grid-template-columns: 11rem 1fr; }
 .tier2__label { white-space: nowrap; }
 .spons2__name { font-size: var(--sc-t-2xl); }
+.wall__inner { position: relative; }
+.motion-toggle { position: absolute; right: var(--sc-2); bottom: 4px; font: inherit; font-size: 0.72rem; letter-spacing: 0.04em; padding: 2px 8px; border: 1px solid color-mix(in oklab, var(--paper-ink) 20%, transparent); border-radius: 99px; background: #fff; color: var(--paper-ink); cursor: pointer; opacity: 0.6; transition: opacity 150ms ease; }
+.motion-toggle:hover, .motion-toggle:focus-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }

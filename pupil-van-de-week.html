@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f0c0c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pupil van de week | Be Quick '28</title>
 <meta name="description" content="Be Quick '28, voetbalvereniging in Zwolle sinds 1928. Jeugd, senioren en recreatief. Kom een keer meetrainen.">
@@ -18,13 +19,14 @@
 <link rel="stylesheet" href="v21.css">
 <link rel="stylesheet" href="v22.css">
 <link rel="stylesheet" href="v23.css">
-<link rel="stylesheet" href="v24.css">
+<link rel="stylesheet" href="v24.css?v=2">
 <link rel="stylesheet" href="v25.css?v=2">
 <link rel="stylesheet" href="v26.css?v=9">
-<link rel="stylesheet" href="pages.css?v=30">
+<link rel="stylesheet" href="pages.css?v=31">
 <link rel="stylesheet" href="menu.css?v=1">
 </head>
 <body data-page="pupil">
+<a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="top nav is-solid page-top">
   <a class="top__mark" href="index.html" aria-label="Be Quick '28, naar boven">
     <img src="assets/logo.svg?v=1" width="250" height="107" alt="Be Quick '28">
@@ -47,7 +49,7 @@
 <form name="bequick-pupil" data-netlify="true" hidden>
   <input name="naam"><input name="team"><input name="foto"><input name="studio">
 </form>
-<main class="page">
+<main class="page" id="inhoud" tabindex="-1">
   <div class="sc-wrap">
     <header class="page__head">
       <p class="page__kicker">Jeugd</p>
@@ -57,10 +59,10 @@
       <p class="pupil__intro">Ben jij pupil van de week? Vul samen met je ouder of verzorger de vragen in en stuur een leuke foto mee. De redactie zet het daarna op de site. Op de dag dat je pupil van de week bent, worden ouder en kind om 13.45 uur in de bestuurskamer verwacht.</p>
       <form class="pupil-form" data-pupil-form novalidate>
         <div class="pupil-form__grid">
-        <label class="pupil-form__field"><span>Naam <em>*</em></span><input name="naam" type="text" maxlength="200" required placeholder="Voor- en achternaam" autocomplete="name"></label>
+        <label class="pupil-form__field"><span>Naam <em>*</em></span><input name="naam" type="text" maxlength="200" required placeholder="Voor- en achternaam…" autocomplete="name"></label>
         <label class="pupil-form__field"><span>Leeftijd</span><input name="leeftijd" type="text" maxlength="200"></label>
-        <label class="pupil-form__field"><span>Bij Be Quick '28 sinds</span><input name="sinds" type="text" maxlength="200" placeholder="Bijvoorbeeld 2023"></label>
-        <label class="pupil-form__field"><span>Speelt in team <em>*</em></span><input name="team" type="text" maxlength="200" required placeholder="Bijvoorbeeld JO10-1"></label>
+        <label class="pupil-form__field"><span>Bij Be Quick '28 sinds</span><input name="sinds" type="text" maxlength="200" placeholder="Bijvoorbeeld 2023…"></label>
+        <label class="pupil-form__field"><span>Speelt in team <em>*</em></span><input name="team" type="text" maxlength="200" required placeholder="Bijvoorbeeld JO10-1…"></label>
         <label class="pupil-form__field"><span>Positie</span><input name="positie" type="text" maxlength="200"></label>
         <label class="pupil-form__field"><span>Beste speler Be Quick '28</span><input name="besteBeQuick" type="text" maxlength="200"></label>
         <label class="pupil-form__field"><span>Beste speler van de wereld</span><input name="besteWereld" type="text" maxlength="200"></label>
@@ -72,7 +74,7 @@
         <label class="pupil-form__field"><span>Leukste tv-programma</span><input name="tv" type="text" maxlength="200"></label>
         <label class="pupil-form__field"><span>Leuk beroep later</span><input name="beroep" type="text" maxlength="200"></label>
         <label class="pupil-form__field"><span>Mooiste voetbalmoment</span><input name="moment" type="text" maxlength="200"></label>
-        <label class="pupil-form__field"><span>Voorspelde uitslag</span><input name="uitslag" type="text" maxlength="200" placeholder="Bijvoorbeeld 2-1 voor Be Quick"></label>
+        <label class="pupil-form__field"><span>Voorspelde uitslag</span><input name="uitslag" type="text" maxlength="200" placeholder="Bijvoorbeeld 2-1 voor Be Quick…"></label>
         </div>
         <label class="pupil-form__field pupil-form__photo"><span>Foto</span><input name="foto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><small>Een duidelijke portretfoto van je kind, liefst in Be Quick-tenue. Geen actiefoto. Minimaal 900 pixels breed, maximaal 10 MB (JPG, PNG of HEIC).</small></label>
         <label class="pupil-form__trap" aria-hidden="true">Laat leeg <input name="website" tabindex="-1" autocomplete="off"></label>
@@ -121,7 +123,7 @@
     </div>
   </footer>
 </main>
-<script src="pupil.js?v=3" type="module"></script>
+<script src="pupil.js?v=4" type="module"></script>
 <script src="menu.js?v=1" type="module"></script>
 </body>
 </html>

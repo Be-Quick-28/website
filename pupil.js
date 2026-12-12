@@ -49,7 +49,7 @@ form.addEventListener("submit", async (event) => {
   const problem = checkForm() || (await checkPhoto(form.elements.foto.files[0]));
   if (problem) return show(problem, "error");
   button.disabled = true;
-  show("Bezig met versturen...");
+  show("Bezig met versturen…");
   try {
     const response = await fetch(ENDPOINT, { method: "POST", body: new FormData(form) });
     const result = await response.json().catch(() => ({}));

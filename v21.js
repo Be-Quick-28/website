@@ -47,14 +47,35 @@
     items[(current + 1) % items.length].classList.add("is-active");
   }
 
+  function isMotionPaused(element) {
+    return document.hidden || document.documentElement.dataset.motion === "paused" || element.matches(":hover, :focus-within");
+  }
+
+  function initMotionToggle() {
+    for (const button of document.querySelectorAll("[data-motion-toggle]")) {
+      button.addEventListener("click", () => {
+        const paused = document.documentElement.dataset.motion !== "paused";
+        document.documentElement.dataset.motion = paused ? "paused" : "";
+        for (const b of document.querySelectorAll("[data-motion-toggle]")) {
+          b.setAttribute("aria-pressed", String(paused));
+          b.textContent = paused ? "Afspelen" : "Pauzeer";
+          b.setAttribute("aria-label", paused ? "Bewegende beelden afspelen" : "Bewegende beelden pauzeren");
+        }
+      });
+    }
+  }
+
   function initRotators() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.querySelectorAll("[data-rotator]").forEach((rotator) => {
       const interval = Number(rotator.dataset.interval) || ROTATE_INTERVAL_MS;
-      setInterval(() => advance(rotator), interval);
+      setInterval(() => {
+        if (!isMotionPaused(rotator)) advance(rotator);
+      }, interval);
     });
   }
 
   initNotice();
+  initMotionToggle();
   initRotators();
 })();

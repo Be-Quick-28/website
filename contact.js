@@ -11,7 +11,7 @@ export function contactFormHtml() {
     <form class="pupil-form contact-form" name="${FORM_NAME}" data-contact-form novalidate>
       <div class="pupil-form__grid">
         <label class="pupil-form__field"><span>Naam <em>*</em></span><input name="naam" type="text" maxlength="200" required autocomplete="name"></label>
-        <label class="pupil-form__field"><span>E-mailadres <em>*</em></span><input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+        <label class="pupil-form__field"><span>E-mailadres <em>*</em></span><input name="email" type="email" maxlength="200" required autocomplete="email" spellcheck="false"></label>
         <label class="pupil-form__field"><span>Telefoon</span><input name="telefoon" type="tel" maxlength="40" autocomplete="tel"></label>
         <label class="pupil-form__field"><span>Onderwerp</span><select name="onderwerp">${options}</select></label>
       </div>
@@ -44,7 +44,7 @@ export function setupContactForm() {
       return show("Vul een geldig e-mailadres in.", "error");
     }
     button.disabled = true;
-    show("Bezig met versturen...");
+    show("Bezig met versturen…");
     try {
       const response = await fetch("/", {
         method: "POST",
