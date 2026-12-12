@@ -37,9 +37,10 @@ const QUERY = `{
     snelkoppelingen[]{titel, toelichting, link},
     redactie[]{naam, rol, email},
     "sponsorfilm": sponsorfilm.asset->url,
-    sponsorplekken[]${IMAGE},
-    tijdlijn[]{jaar, tekst, foto${IMAGE}},
-    openingFotos[]${IMAGE}, clubFotos[]${IMAGE},
+    tijdlijn[]{jaar, tekst, foto${IMAGE}}
+  },
+  "fotos": *[_id == "homefotos"][0]{
+    openingFotos[]${IMAGE}, clubFotos[]${IMAGE}, sponsorplekken[]${IMAGE},
     blokFotos{jeugd${IMAGE}, senioren${IMAGE}, recreatief${IMAGE}}
   },
   "sponsors": *[_type == "sponsor"] | order(naam asc){naam, niveau, website, verhaal, inSponsorbalk, logo${IMAGE}}
@@ -501,11 +502,11 @@ function render(content) {
   renderHeroPartner(content.page?.partner);
   renderSponsorMain((content.sponsors ?? []).filter((s) => s.niveau === "hoofd"));
   renderSponsorWeek(content.page?.sponsor);
-  renderSponsorPhotos(content.page?.sponsorplekken);
+  renderSponsorPhotos(content.fotos?.sponsorplekken);
   renderTiers(content.sponsors);
   renderWall(content.sponsors);
   renderTimeline(content.page?.tijdlijn);
-  renderHomePhotos(content.page);
+  renderHomePhotos(content.fotos);
   document.documentElement.dataset.content = "sanity";
   loadedContent = content;
   applyPreview();
