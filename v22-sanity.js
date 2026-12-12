@@ -1,5 +1,6 @@
 import { icon } from "./iconen.js";
 import { renderTimeline } from "./historie.js?v=1";
+import { renderHomePhotos } from "./fotos.js?v=1";
 
 const PROJECT_ID = "19o0pdrn";
 const DATASET = "production";
@@ -37,7 +38,9 @@ const QUERY = `{
     redactie[]{naam, rol, email},
     "sponsorfilm": sponsorfilm.asset->url,
     sponsorplekken[]${IMAGE},
-    tijdlijn[]{jaar, tekst, foto${IMAGE}}
+    tijdlijn[]{jaar, tekst, foto${IMAGE}},
+    openingFotos[]${IMAGE}, clubFotos[]${IMAGE},
+    blokFotos{jeugd${IMAGE}, senioren${IMAGE}, recreatief${IMAGE}}
   },
   "sponsors": *[_type == "sponsor"] | order(naam asc){naam, niveau, website, verhaal, inSponsorbalk, logo${IMAGE}}
 }`;
@@ -502,6 +505,7 @@ function render(content) {
   renderTiers(content.sponsors);
   renderWall(content.sponsors);
   renderTimeline(content.page?.tijdlijn);
+  renderHomePhotos(content.page);
   document.documentElement.dataset.content = "sanity";
   loadedContent = content;
   applyPreview();
