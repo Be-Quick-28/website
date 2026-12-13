@@ -24,3 +24,18 @@
 #club .doubt p { color: #fff; }
 #club .doubt .btn--accent { background: #fff; color: #141010; }
 #club .doubt .btn--accent:hover { background: #f3ece8; color: #141010; }
+
+/* Sponsorsectie: goud naast de foto, websitesponsor onder de foto, zilver en brons over de volle breedte */
+@media (min-width: 1100px) {
+  .spons2__bottom .spons2__media { grid-column: 2; grid-row: 1; }
+  .spons2__bottom .tier2.tier2--goud:not(.tier2--overig) { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .spons2__bottom .tier2.tier2--website:not(.tier2--overig) { grid-column: 2; grid-row: 2; }
+  .spons2__bottom .tier2.tier2--zilver:not(.tier2--overig) { grid-column: 1 / -1; grid-row: 3; --cols: 6; }
+  .spons2__bottom .tier2.tier2--brons:not(.tier2--overig) { grid-column: 1 / -1; grid-row: 4; --cols: 7; }
+  .spons2__bottom .tier2--overig { grid-row: 5; }
+  .spons2__bottom .tier2__all { grid-row: 6; }
+}
+@media (max-width: 1099px) {
+  .spons2__tiers .tier2--website { order: -1; }
+  .spons2__bottom .spons2__tiers .tier2--website { border-top: 0; padding-top: 0; }
+}
