@@ -326,12 +326,12 @@ async function teamSponsors(code, isYouth) {
 function renderSponsors(sponsors) {
   const target = document.querySelector("[data-team-sponsors]");
   if (!target) return;
-  const safe = (url) => (/^https:\/\//.test(url ?? "") ? url : null);
+  const safe = (url) => (/^https?:\/\//.test(url ?? "") ? url : null);
   const tiles = sponsors
     .map((sp) => {
       const mark = safe(sp.logo) ? `<img src="${esc(sp.logo)}?h=120&fit=max&auto=format" alt="${esc(sp.naam)}" loading="lazy">` : `<span>${esc(sp.naam)}</span>`;
       const rol = sp.rol ? `<small class="team-sponsors__rol">${esc(sp.rol)}</small>` : "";
-      return `<li${sp.rol ? ' class="team-sponsors__kleding"' : ""}>${safe(sp.website) ? `<a href="${esc(sp.website)}">${mark}</a>` : mark}${rol}</li>`;
+      return `<li${sp.rol ? ' class="team-sponsors__kleding"' : ""}>${safe(sp.website) ? `<a href="${esc(sp.website)}" target="_blank" rel="noopener" title="${esc(sp.naam)}">${mark}</a>` : mark}${rol}</li>`;
     })
     .join("");
   target.innerHTML = `<ul class="team-sponsors">${tiles}<li class="team-sponsors__cta"><a href="${SPONSOR_INFO_URL}">${sponsors.some((sp) => !sp.rol) ? "Ook sponsor worden?" : "Sponsor van dit team worden?"}</a></li></ul>`;

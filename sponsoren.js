@@ -16,7 +16,7 @@ const logo = (s, height) =>
 
 const tile = (s, height) => {
   const inner = logo(s, height);
-  return /^https:\/\//.test(s.website ?? "")
+  return /^https?:\/\//.test(s.website ?? "")
     ? `<li><a href="${esc(s.website)}" target="_blank" rel="noopener" title="${esc(s.naam)}">${inner}</a></li>`
     : `<li title="${esc(s.naam)}">${inner}</li>`;
 };

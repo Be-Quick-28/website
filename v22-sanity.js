@@ -238,7 +238,7 @@ const logoUrl = (logo, height) => (logo?.asset?.url ? `${logo.asset.url}?h=${hei
 const sponsorMark = (s, height, alt = s.naam) =>
   s.logo ? `<img src="${esc(logoUrl(s.logo, height))}" alt="${esc(alt)}" loading="lazy">` : `<span class="tile--text">${esc(s.naam)}</span>`;
 
-const sponsorLink = (s, inner) => (/^https:\/\//.test(s.website ?? "") ? `<a href="${esc(s.website)}">${inner}</a>` : inner);
+const sponsorLink = (s, inner) => (/^https?:\/\//.test(s.website ?? "") ? `<a href="${esc(s.website)}" target="_blank" rel="noopener" title="${esc(s.naam)}">${inner}</a>` : inner);
 
 const HERO_BUTTON_MAX = 4;
 const MOBILE_HERO_BUTTONS = 3;
@@ -262,7 +262,7 @@ function renderHeroSponsors(sponsors) {
   const main = (sponsors ?? []).filter((s) => s.niveau === "hoofd" && s.logo);
   if (!list || !main.length) return;
   list.innerHTML = main.map((s) => {
-    const href = /^https:\/\//.test(s.website ?? "") ? `${esc(s.website)}" target="_blank" rel="noopener` : "#sponsoren";
+    const href = /^https?:\/\//.test(s.website ?? "") ? `${esc(s.website)}" target="_blank" rel="noopener` : "#sponsoren";
     return `<a href="${href}"><img src="${esc(logoUrl(s.logo, 320))}" alt="${esc(s.naam)}"></a>`;
   }).join("");
 }
@@ -270,7 +270,7 @@ function renderHeroSponsors(sponsors) {
 function renderHeroPartner(partner) {
   const slot = document.querySelector("[data-hero-partner]");
   if (!slot || !partner?.logo?.asset?.url) return;
-  const href = /^https:\/\//.test(partner.link ?? "") ? partner.link : null;
+  const href = /^https?:\/\//.test(partner.link ?? "") ? partner.link : null;
   const img = `<img src="${esc(logoUrl(partner.logo, 120))}" alt="${esc(partner.label || "Partner")}">`;
   slot.innerHTML = `<span class="hero-sponsors__label">${esc(partner.label || "Partner")}</span><span class="hero-sponsors__logos">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${img}</a>` : `<a>${img}</a>`}</span>`;
   slot.hidden = false;
@@ -290,7 +290,7 @@ function renderSponsorMain(mains) {
     return;
   }
   if (first.verhaal) text.textContent = first.verhaal;
-  else if (/^https:\/\//.test(first.website ?? "")) link.href = first.website;
+  else if (/^https?:\/\//.test(first.website ?? "")) link.href = first.website;
 }
 
 function renderSponsorWeek(sponsor) {
@@ -299,7 +299,7 @@ function renderSponsorWeek(sponsor) {
   week.querySelector(".spons2__weeklogo").innerHTML = sponsorMark(sponsor, 180);
   week.querySelector("h3").textContent = sponsor.naam;
   if (sponsor.verhaal) week.querySelector(".spons2__text").textContent = sponsor.verhaal;
-  if (/^https:\/\//.test(sponsor.website ?? "")) week.querySelector(".link").href = sponsor.website;
+  if (/^https?:\/\//.test(sponsor.website ?? "")) week.querySelector(".link").href = sponsor.website;
 }
 
 function renderSponsorPhotos(photos) {
@@ -393,7 +393,7 @@ function renderOpening(page, lead, news, pupilPost) {
 
 function socialItems(socials) {
   return socials
-    .filter((social) => ICONS[social.platform] && /^https:\/\//.test(social.url ?? ""))
+    .filter((social) => ICONS[social.platform] && /^https?:\/\//.test(social.url ?? ""))
     .map((social) => `<li><a href="${esc(social.url)}" aria-label="Be Quick op ${esc(PLATFORM_NAMES[social.platform])}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[social.platform]}</svg></a></li>`)
     .join("");
 }
@@ -417,7 +417,7 @@ async function renderInstagram(page) {
     link.textContent = `@${page.instagramAccount}`;
   }
   const grid = document.querySelector("[data-insta-grid]");
-  if (!grid || !/^https:\/\//.test(page?.instagramFeedUrl ?? "")) return;
+  if (!grid || !/^https?:\/\//.test(page?.instagramFeedUrl ?? "")) return;
   try {
     const response = await fetch(page.instagramFeedUrl);
     if (!response.ok) throw new Error(`Instagram-feed antwoordde met ${response.status}`);
@@ -461,21 +461,21 @@ function renderSocialChips(socials) {
   const list = document.querySelector("[data-social-chips]");
   if (!list || !socials?.length) return;
   list.innerHTML = socials
-    .filter((s) => ICONS[s.platform] && /^https:\/\//.test(s.url ?? ""))
+    .filter((s) => ICONS[s.platform] && /^https?:\/\//.test(s.url ?? ""))
     .map((s) => `<li><a href="${esc(s.url)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.platform]}</svg>${esc(socialLabel(s))}</a></li>`)
     .join("");
 }
 
 function renderInstaTeams(socials) {
   const target = document.querySelector("[data-insta-teams]");
-  const teams = (socials ?? []).filter((s) => s.platform === "instagram" && s.label && /^https:\/\//.test(s.url ?? ""));
+  const teams = (socials ?? []).filter((s) => s.platform === "instagram" && s.label && /^https?:\/\//.test(s.url ?? ""));
   if (!target || !teams.length) return;
   target.innerHTML = teams.map((s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`).join("");
 }
 
 function renderSponsorFilm(url) {
   const media = document.querySelector("[data-sponsor-media]");
-  if (!media || !/^https:\/\//.test(url ?? "")) return;
+  if (!media || !/^https?:\/\//.test(url ?? "")) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   media.innerHTML = `<video src="${esc(url)}" muted playsinline loop ${reduced ? "controls" : "autoplay"} aria-label="Dronebeelden van de sponsorplekken op het sportpark"></video>`;
 }
