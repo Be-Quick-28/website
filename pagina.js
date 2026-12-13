@@ -17,6 +17,21 @@ const EXTRA_LINKS = {
   Sponsoren: [{ titel: "Alle sponsoren", href: "pagina.html?sponsoren" }],
 };
 
+const CLUB_MENU = [
+  ["Algemeen", "over-be-quick"],
+  ["Lidmaatschap", "kies-je-plek"],
+  ["Clubhuis / accommodatie", "clubhuis-en-sportpark"],
+  ["Sponsoring", "sponsor-worden"],
+  ["Normen en waarden", "regels-en-beleid"],
+  ["Social Media Protocol", "regels-en-beleid#social-media-protocol"],
+  ["Impressie sportpark", "clubhuis-en-sportpark#impressie-sportpark"],
+  ["Parkeren", "route-en-parkeren#parkeren"],
+  ["Medisch", "veiligheid"],
+  ["Vertrouwenscontactpersoon", "veiligheid#vertrouwenscontactpersoon"],
+  ["Historie", "historie"],
+  ["Ereleden, leden van verdienste en leden die koninklijk onderscheiden zijn", "ereleden"],
+];
+
 const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
   titel, ontbreekt, weergave, menu,
   onderdelen[]{titel, anker, bron, inhoud[]{..., _type == "image" => {"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height}, _type == "knop" => {"qrUrl": qr.asset->url}}},
@@ -261,10 +276,12 @@ function renderSection(section, page, index) {
 }
 
 function renderSideNav(page, slug) {
-  const links = [
-    ...page.zusjes.map((p) => ({ titel: p.titel, href: `pagina.html?p=${p.slug}`, current: p.slug === slug })),
-    ...(EXTRA_LINKS[page.menu] ?? []),
-  ];
+  const links = page.menu === "Club"
+    ? CLUB_MENU.map(([titel, target]) => ({ titel, href: `pagina.html?p=${target}`, current: target === slug }))
+    : [
+      ...page.zusjes.map((p) => ({ titel: p.titel, href: `pagina.html?p=${p.slug}`, current: p.slug === slug })),
+      ...(EXTRA_LINKS[page.menu] ?? []),
+    ];
   const sub =
     page.onderdelen.length > 1
       ? `<ul class="info-nav__sub" aria-label="Op deze pagina">${page.onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
