@@ -30,6 +30,7 @@ const CLUB_MENU = [
   ["Vertrouwenscontactpersoon", "veiligheid#vertrouwenscontactpersoon"],
   ["Historie", "historie"],
   ["Ereleden, leden van verdienste en leden die koninklijk onderscheiden zijn", "ereleden"],
+  ["Instagram", "https://www.instagram.com/bequick28_zwolle/"],
 ];
 
 const PAGE_QUERY = `*[_type == "infopagina" && slug.current == $slug][0]{
@@ -276,7 +277,7 @@ function renderSection(section, page, index) {
 
 function renderSideNav(page, slug) {
   const links = page.menu === "Club"
-    ? CLUB_MENU.map(([titel, target]) => ({ titel, href: `pagina.html?p=${target}`, current: target === slug }))
+    ? CLUB_MENU.map(([titel, target]) => ({ titel, href: target.startsWith("https://") ? target : `pagina.html?p=${target}`, current: target === slug }))
     : [
       ...page.zusjes.map((p) => ({ titel: p.titel, href: `pagina.html?p=${p.slug}`, current: p.slug === slug })),
       ...(EXTRA_LINKS[page.menu] ?? []),
