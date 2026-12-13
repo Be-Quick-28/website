@@ -267,8 +267,7 @@ const notice = (text) =>
 
 function renderSection(section, page, index) {
   const title = section.titel && !(page.onderdelen.length === 1 && section.titel === page.titel) ? section.titel : "";
-  const source = section.bron ? `<p class="info-source">Overgenomen van <a ${linkAttrs(section.bron)}>${esc(section.bron.replace(/^https:\/\/www\./, ""))}</a></p>` : "";
-  const body = `${renderBlocks(section.inhoud)}${source}`;
+  const body = renderBlocks(section.inhoud);
   if (page.weergave === "uitklap" && page.onderdelen.length > 1) {
     return `<details class="info-part info-part--fold" id="${esc(section.anker)}"${index === 0 ? " open" : ""}><summary>${esc(section.titel)}</summary><div class="info-text">${body}</div></details>`;
   }
