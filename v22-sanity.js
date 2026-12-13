@@ -191,7 +191,7 @@ function renderNotice(page) {
 
 const SPOTLIGHT_LABELS = ["Pupil van de week", "Vrijwilliger van de week"];
 const hasPhoto = (item) => Boolean(item?.foto?.asset?.url);
-const newsPlaatje = (item) => item && { foto: item.foto, tekst: item.categorie || "Clubnieuws" };
+const newsPlaatje = (item) => item && { foto: item.foto, tekst: item.categorie || "Clubnieuws", zin: item.titel };
 
 function fillSwap(item, foto, caption) {
   item.querySelector("img").src = imageUrl(foto, 800, 533);
@@ -385,7 +385,9 @@ function renderOpening(page, lead, news, pupilPost) {
     const plaatje = hasPhoto(chosen[index]) ? chosen[index] : auto[index];
     if (!hasPhoto(plaatje)) return;
     figure.querySelector("img").src = imageUrl(plaatje.foto, 800, 533);
-    figure.querySelector("figcaption").innerHTML = `<b>0${index + 1}</b> ${esc(plaatje.tekst)}`;
+    const zin = index === 0 && plaatje.zin ? `<span class="opening__zin">${esc(plaatje.zin)}</span>` : "";
+    figure.classList.toggle("sticker--rechts", index === 0);
+    figure.querySelector("figcaption").innerHTML = `<b>0${index + 1}</b> ${esc(plaatje.tekst)}${zin}`;
   });
 }
 

@@ -439,6 +439,18 @@ function startArticlePreview() {
   PREVIEW_ORIGINS.forEach((origin) => window.parent.postMessage({ type: "bq-voorbeeld-klaar" }, origin));
 }
 
+const MOVED_PAGES = {
+  "lidmaatschap-regelen": { wijzigingen: "wijzigingen", overschrijven: "overschrijven", afmelden: "afmelden", verzekeringen: "verzekeringen", jeugdsportfonds: "jeugdsportfonds", "": "wijzigingen" },
+  vrijwilligers: { "info-begeleiding": "info-begeleiding", "": "info-begeleiding" },
+};
+function redirectMovedPage() {
+  const moved = MOVED_PAGES[new URLSearchParams(location.search).get("p")];
+  if (!moved) return;
+  const target = moved[location.hash.slice(1)] ?? moved[""];
+  location.replace(`pagina.html?p=${target}`);
+}
+redirectMovedPage();
+
 const params = new URLSearchParams(location.search);
 const slug = params.get("p");
 const articleId = params.get("bericht");

@@ -1,4 +1,4 @@
-import { dressingRooms, esc, fieldName, isCancelled, kickoff, matchScore, opponent, ownTeam, sportlink, teamLabel } from "./sportlink.js?v=3";
+import { dressingRooms, esc, fieldName, isCancelled, kickoff, matchScore, opponent, sportlink, teamLabel } from "./sportlink.js?v=3";
 
 const PROGRAM_WEEKS = 6;
 const PROGRAM_DAYS = PROGRAM_WEEKS * 7;
@@ -60,9 +60,29 @@ function roomsHtml(rooms) {
   return `<span class="fixture__rooms" aria-label="Kleedkamers" title="Kleedkamers">${chips}</span>`;
 }
 
+const MATCH_TYPES = [
+  { test: /^regulier$/i, label: "Competitie", mod: "comp" },
+  { test: /beker/i, label: "Beker", mod: "beker" },
+  { test: /oefen/i, label: "Oefen", mod: "oefen" },
+  { test: /nacompetitie/i, label: "Nacompetitie", mod: "beker" },
+];
+function typeTag(m) {
+  const soort = String(m.competitiesoort ?? "");
+  if (!soort) return "";
+  const type = MATCH_TYPES.find((t) => t.test.test(soort)) ?? { label: soort.charAt(0).toUpperCase() + soort.slice(1), mod: "comp" };
+  return `<span class="tag tag--type tag--${type.mod}">${esc(type.label)}</span>`;
+}
+
+function matchName(m, linkTeam) {
+  const side = (name) => {
+    if (!isOwnName(name)) return esc(stripJM(name));
+    const own = `<b>${esc(stripJM(name))}</b>`;
+    return linkTeam ? `<a class="fixture__own" href="team.html?team=${esc(ownTeamCode(m))}">${own}</a>` : own;
+  };
+  return `${side(m.thuisteam)} <i>-</i> ${side(m.uitteam)}`;
+}
+
 function matchRow(m, { withScore = false, linkTeam = true } = {}) {
-  const team = teamLabel(ownTeam(m));
-  const teamCell = linkTeam ? `<a href="team.html?team=${esc(ownTeamCode(m))}">${esc(team)}</a>` : esc(team);
   const home = isOwnName(m.thuisteam);
   const score = withScore ? matchScore(m) : null;
   const status = isCancelled(m) ? `<span class="tag tag--off">Afgelast</span>` : "";
@@ -70,8 +90,8 @@ function matchRow(m, { withScore = false, linkTeam = true } = {}) {
   const rooms = home && !withScore ? roomsHtml(dressingRooms(m)) : "";
   return `<li class="fixture${home ? " fixture--home" : ""}">
     <span class="fixture__time sc-nums">${esc(timeOf(m))}</span>
-    <span class="fixture__team">${teamCell}</span>
-    <span class="fixture__match">${esc(stripJM(m.thuisteam))} <i>-</i> ${esc(stripJM(m.uitteam))}</span>
+    <span class="fixture__type">${typeTag(m)}</span>
+    <span class="fixture__match">${matchName(m, linkTeam)}</span>
     <span class="fixture__where">${esc(where)}${rooms}${!withScore && refereeName(m) ? `<span class="fixture__ref">Scheidsrechter: ${esc(refereeName(m))}</span>` : ""}</span>
     <span class="fixture__end">${score ? `<b class="sc-nums">${esc(score)}</b>` : status}</span>
   </li>`;
@@ -98,11 +118,37 @@ const shortDate = (key, offset = 0) =>
   new Date(new Date(`${key}T12:00:00Z`).getTime() + offset * 86400000).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
 
 function renderWeekNav(nav, weeks, current, onPick) {
+  const restStart = addDays(weeks.at(-1), 7);
   nav.innerHTML = weeks
     .map((w) => `<button type="button" data-week="${w}" aria-pressed="${w === current}"><b>Week ${weekNumber(w)}</b><span>${esc(shortDate(w))} - ${esc(shortDate(w, 6))}</span></button>`)
-    .join("");
+    .join("") +
+    `<button type="button" data-week="${REST}" aria-pressed="${current === REST}"><b>Week ${weekNumber(restStart)} - einde seizoen</b><span>${esc(shortDate(restStart))} - ${esc(shortDate(seasonEnd()))}</span></button>`;
   nav.querySelectorAll("[data-week]").forEach((b) => b.addEventListener("click", () => onPick(b.dataset.week)));
   nav.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+const REST = "rest";
+const SEASON_END_MONTH = 5;
+const SEASON_END_DAY = 30;
+const MAX_REST_BLOCKS = 6;
+const addDays = (key, days) => new Date(new Date(`${key}T12:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
+function seasonEnd(today = new Date()) {
+  const year = today.getMonth() > SEASON_END_MONTH ? today.getFullYear() + 1 : today.getFullYear();
+  return new Date(Date.UTC(year, SEASON_END_MONTH, SEASON_END_DAY, 12)).toISOString().slice(0, 10);
+}
+
+let restMatches = null;
+async function loadRestOfSeason() {
+  if (restMatches) return restMatches;
+  const end = seasonEnd();
+  const blocks = [];
+  for (let i = 1; i <= MAX_REST_BLOCKS; i += 1) {
+    const block = await sportlink("programma", { aantaldagen: PROGRAM_DAYS, weekoffset: i * PROGRAM_WEEKS, eigenwedstrijden: "JA" });
+    blocks.push(...block);
+    if (!block.length || block.some((m) => dayKey(m) > end)) break;
+  }
+  restMatches = blocks.filter((m) => dayKey(m) <= end);
+  return restMatches;
 }
 
 function bindFilter(target, matches, options) {
@@ -112,14 +158,29 @@ function bindFilter(target, matches, options) {
   const weeks = Array.from({ length: PROGRAM_WEEKS }, (_, i) =>
     new Date(new Date(`${firstWeek}T12:00:00Z`).getTime() + i * 7 * 86400000).toISOString().slice(0, 10));
   let state = { mode: "alles", week: weeks[0] };
-  const apply = (next) => {
+  const restFrom = addDays(weeks.at(-1), 7);
+  const apply = async (next) => {
     state = { ...state, ...next };
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.mode)));
-    const filtered = matches.filter((m) =>
-      (state.mode === "alles" || (state.mode === "thuis") === isOwnName(m.thuisteam)) &&
-      (!nav || mondayOf(dayKey(m)) === state.week));
     if (nav) renderWeekNav(nav, weeks, state.week, (week) => apply({ week }));
-    renderDays(target, filtered, options);
+    const isRest = nav && state.week === REST;
+    if (isRest && !restMatches) target.innerHTML = `<p class="sl-empty">Wedstrijden tot het einde van het seizoen laden...</p>`;
+    let source = matches;
+    if (isRest) {
+      try {
+        const rest = await loadRestOfSeason();
+        const seen = new Set(matches.map((m) => m.wedstrijdcode));
+        source = [...matches, ...rest.filter((m) => !seen.has(m.wedstrijdcode))];
+      } catch (error) {
+        console.error("Programma einde seizoen laden mislukt", error);
+        target.innerHTML = `<p class="sl-empty">Het programma tot het einde van het seizoen kon niet geladen worden. Probeer het later opnieuw.</p>`;
+        return;
+      }
+    }
+    const filtered = source.filter((m) =>
+      (state.mode === "alles" || (state.mode === "thuis") === isOwnName(m.thuisteam)) &&
+      (!nav || (isRest ? dayKey(m) >= restFrom : mondayOf(dayKey(m)) === state.week)));
+    renderDays(target, filtered, isRest ? { ...options, weeks: false } : options);
   };
   buttons.forEach((b) => b.addEventListener("click", () => apply({ mode: b.dataset.filter })));
   apply({});

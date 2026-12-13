@@ -1,6 +1,6 @@
 # Oude WordPress-adressen naar de nieuwe site. Gemaakt met scripts/doorverwijzingen.ts in de Studio-map.
 /pupil-van-de-week  /pupil-van-de-week.html  200
-/aanvraag-offerte-teamsponsor  /pagina.html?p=sponsor-worden#aanvraag-offerte-teamsponsor  301!
+/aanvraag-offerte-teamsponsor  /pagina.html?p=sponsor-worden  301!
 /activiteiten/algemene-leden-vergadering-op-maandag-24-november-as  /pagina.html?bericht=oud-24119  301!
 /activiteiten/bijzondere-alv-op-woensdag-7-oktober  /pagina.html?bericht=oud-25668  301!
 /activiteiten/dartstoernooi-10-mei  /pagina.html?bericht=oud-24668  301!
@@ -168,17 +168,17 @@
 /club/lewis-dong-is-pupil-van-de-week  /pagina.html?bericht=oud-25969  301!
 /club/lidmaatschap  /pagina.html?p=kies-je-plek  301!
 /club/lidmaatschap/aanmelden  /pagina.html?p=aanmelden  301!
-/club/lidmaatschap/afmelden  /pagina.html?p=lidmaatschap-regelen#afmelden  301!
+/club/lidmaatschap/afmelden  /pagina.html?p=afmelden  301!
 /club/lidmaatschap/contributie  /pagina.html?p=contributie  301!
-/club/lidmaatschap/info-begeleiding  /pagina.html?p=vrijwilligers#info-begeleiding  301!
+/club/lidmaatschap/info-begeleiding  /pagina.html?p=info-begeleiding  301!
 /club/lidmaatschap/info-minis  /pagina.html?p=kies-je-plek#info-mini-s  301!
 /club/lidmaatschap/info-nieuwe-leden  /pagina.html?p=kies-je-plek#info-nieuwe-leden  301!
 /club/lidmaatschap/info-recreanten  /pagina.html?p=kies-je-plek#info-recreanten  301!
-/club/lidmaatschap/jeugdsportfonds  /pagina.html?p=lidmaatschap-regelen#jeugdsportfonds  301!
+/club/lidmaatschap/jeugdsportfonds  /pagina.html?p=jeugdsportfonds  301!
 /club/lidmaatschap/lease-kleding  /pagina.html?p=kleding  301!
-/club/lidmaatschap/overschrijven  /pagina.html?p=lidmaatschap-regelen#overschrijven  301!
-/club/lidmaatschap/verzekeringen  /pagina.html?p=lidmaatschap-regelen#verzekeringen  301!
-/club/lidmaatschap/wijzigingen  /pagina.html?p=lidmaatschap-regelen  301!
+/club/lidmaatschap/overschrijven  /pagina.html?p=overschrijven  301!
+/club/lidmaatschap/verzekeringen  /pagina.html?p=verzekeringen  301!
+/club/lidmaatschap/wijzigingen  /pagina.html?p=wijzigingen  301!
 /club/liefhebber-peter-hanning-80-jaar  /pagina.html?bericht=oud-25842  301!
 /club/lm-workwear-steekt-de-onderhoudsploeg-in-het-nieuw  /pagina.html?bericht=oud-25691  301!
 /club/marijke-ebbens-en-bob-ten-thij-winnen-be-quick-28-golfdag  /pagina.html?bericht=oud-23977  301!
@@ -277,7 +277,7 @@
 /club/voorbereiding-vrouwen-1-is-bekend  /pagina.html?bericht=oud-23898  301!
 /club/voorbeschouwing-be-quick-de-weide-2  /pagina.html?bericht=oud-24225  301!
 /club/voorlopige-teamindelingen-seizoen-2026-2027-bekend  /pagina.html?bericht=oud-25368  301!
-/club/vrijwilligers  /pagina.html?p=vrijwilligers  301!
+/club/vrijwilligers  /pagina.html?p=info-begeleiding  301!
 /club/vrouwen-1-boekt-verdiende-overwinning-op-talentvolle-ploeg-van-saestum-vr2  /pagina.html?bericht=oud-24843  301!
 /club/vrouwen-1-boekt-zwaarbevochten-zege-in-topper  /pagina.html?bericht=oud-24812  301!
 /club/vrouwen-1-gelijk-tegen-dss-en-is-alleen-koploper  /pagina.html?bericht=5ed04788-e8e1-4d26-9d4c-778dcaed7ca1  301!
