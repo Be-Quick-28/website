@@ -39,3 +39,14 @@
   .spons2__tiers .tier2--website { order: -1; }
   .spons2__bottom .spons2__tiers .tier2--website { border-top: 0; padding-top: 0; }
 }
+@media (min-width: 1100px) {
+  .spons2__bottom .spons2__media { grid-row: 1 / span 2; }
+  .spons2__bottom .tier2.tier2--goud:not(.tier2--overig) { grid-row: 1; }
+  .spons2__bottom .tier2.tier2--website:not(.tier2--overig) { grid-column: 1; grid-row: 2; align-self: end; display: grid; justify-content: stretch; }
+  .spons2__bottom .tier2--website ul { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .spons2__bottom .tier2--website ul li { width: auto; }
+}
+@media (min-width: 1100px) {
+  .spons2__bottom .spons2__media { align-self: stretch; display: flex; }
+  .spons2__bottom .spons2__media .spons2__park { flex: 1; aspect-ratio: auto; min-height: 100%; }
+}
