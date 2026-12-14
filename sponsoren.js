@@ -33,7 +33,7 @@ function renderNav(groups, info) {
       return `<li><a href="pagina.html?p=${esc(p.slug)}">${esc(p.titel)}</a>${sub}</li>`;
     })
     .join("");
-  return `<p class="info-nav__label">Sponsoren</p><ul>${overview}${pages}</ul>`;
+  return `<p class="info-nav__label">Sponsoren</p><ul>${pages}${overview}</ul>`;
 }
 
 export async function renderSponsorPage(sanity) {

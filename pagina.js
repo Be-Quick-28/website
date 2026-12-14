@@ -1,6 +1,6 @@
 import { esc } from "./sportlink.js";
 import { icon } from "./iconen.js";
-import { renderSponsorPage } from "./sponsoren.js?v=2";
+import { renderSponsorPage } from "./sponsoren.js?v=3";
 import { contactFormHtml, setupContactForm } from "./contact.js?v=3";
 
 const CONTACT_SLUG = "contactpersonen";
@@ -23,7 +23,7 @@ const CLUB_MENU = [
   ["Clubhuis / accommodatie", "clubhuis-en-sportpark"],
   ["Sponsoring", "sponsor-worden"],
   ["Gedragscode", "regels-en-beleid"],
-  ["Social Media Protocol", "regels-en-beleid#social-media-protocol"],
+  ["Social Media Protocol", "social-media-protocol"],
   ["Impressie sportpark", "clubhuis-en-sportpark#impressie-sportpark"],
   ["Parkeren", "route-en-parkeren#parkeren"],
   ["Medisch", "veiligheid"],
@@ -283,7 +283,8 @@ function renderSideNav(page, slug) {
       ...(EXTRA_LINKS[page.menu] ?? []),
     ];
   const inClubMenu = new Set(page.menu === "Club" ? CLUB_MENU.map(([, target]) => target).filter((t) => t.startsWith(`${slug}#`)).map((t) => t.split("#")[1]) : []);
-  const onderdelen = page.onderdelen.filter((o) => !inClubMenu.has(o.anker));
+  const clubLabel = page.menu === "Club" ? CLUB_MENU.find(([, target]) => target === slug)?.[0] : null;
+  const onderdelen = page.onderdelen.filter((o) => !inClubMenu.has(o.anker) && o.titel !== clubLabel);
   const sub =
     onderdelen.length > 1
       ? `<ul class="info-nav__sub" aria-label="Op deze pagina">${onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
