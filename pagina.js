@@ -22,7 +22,7 @@ const CLUB_MENU = [
   ["Lidmaatschap", "kies-je-plek"],
   ["Clubhuis / accommodatie", "clubhuis-en-sportpark"],
   ["Sponsoring", "sponsor-worden"],
-  ["Normen en waarden", "regels-en-beleid"],
+  ["Gedragscode", "regels-en-beleid"],
   ["Social Media Protocol", "regels-en-beleid#social-media-protocol"],
   ["Impressie sportpark", "clubhuis-en-sportpark#impressie-sportpark"],
   ["Parkeren", "route-en-parkeren#parkeren"],
@@ -282,9 +282,11 @@ function renderSideNav(page, slug) {
       ...page.zusjes.map((p) => ({ titel: p.titel, href: `pagina.html?p=${p.slug}`, current: p.slug === slug })),
       ...(EXTRA_LINKS[page.menu] ?? []),
     ];
+  const inClubMenu = new Set(page.menu === "Club" ? CLUB_MENU.map(([, target]) => target).filter((t) => t.startsWith(`${slug}#`)).map((t) => t.split("#")[1]) : []);
+  const onderdelen = page.onderdelen.filter((o) => !inClubMenu.has(o.anker));
   const sub =
-    page.onderdelen.length > 1
-      ? `<ul class="info-nav__sub" aria-label="Op deze pagina">${page.onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
+    onderdelen.length > 1
+      ? `<ul class="info-nav__sub" aria-label="Op deze pagina">${onderdelen.map((o) => `<li><a href="#${esc(o.anker)}">${esc(o.titel)}</a></li>`).join("")}</ul>`
       : "";
   const hasCurrent = links.some((l) => l.current);
   return `<p class="info-nav__label">${esc(page.menu === "Footer" ? "Overig" : page.menu)}</p><ul>${links
