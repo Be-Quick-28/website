@@ -19,3 +19,10 @@
 @media (max-width: 1099px) {
   .top.is-menu-open .nav__links .nav__social { display: block; font-size: 1rem; color: rgb(255 255 255 / .75); }
 }
+.nav__search { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: color-mix(in oklab, #fff 85%, transparent); }
+.nav__search svg { width: 18px; height: 18px; }
+.nav__search:hover, .nav__search:focus-visible { color: #fff; background: color-mix(in oklab, #fff 14%, transparent); }
+.site-search { display: flex; gap: var(--sc-2); margin: 0 0 var(--sc-6); max-width: 40rem; }
+.site-search input { flex: 1; min-width: 0; font: inherit; padding: 0.7rem 1rem; border-radius: 8px; border: 1px solid var(--sc-hairline, #ddd); background: #fff; }
+.site-search button { font: inherit; font-weight: 600; padding: 0.7rem 1.2rem; border: 0; border-radius: 8px; background: var(--sc-accent); color: #fff; cursor: pointer; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

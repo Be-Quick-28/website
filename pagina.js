@@ -1,6 +1,6 @@
 import { esc } from "./sportlink.js";
 import { icon } from "./iconen.js";
-import { renderSponsorPage } from "./sponsoren.js?v=3";
+import { renderSponsorPage } from "./sponsoren.js?v=4";
 import { contactFormHtml, setupContactForm } from "./contact.js?v=3";
 
 const CONTACT_SLUG = "contactpersonen";
@@ -338,7 +338,7 @@ async function renderPage(slug) {
   const page = await sanity(PAGE_QUERY, { slug });
   if (!page) return renderIndex(`De pagina "${slug}" bestaat niet (meer). Kies hieronder een pagina.`);
   document.title = `${page.titel} | Be Quick '28`;
-  document.querySelector("[data-info-kicker]").textContent = page.menu === "Footer" ? "Be Quick '28" : page.menu;
+  document.querySelector("[data-info-kicker]").textContent = "Be Quick '28";
   document.querySelector("[data-info-title]").textContent = page.titel;
   document.querySelector("[data-info-nav]").innerHTML = renderSideNav(page, slug);
   document.querySelector("[data-info-body]").innerHTML =
@@ -415,6 +415,7 @@ async function renderArchive() {
 async function renderOldNews(requested) {
   const items = await sanity(OLD_NEWS_QUERY);
   setNewsHeader("Nieuwsarchief");
+  markNoindex();
   const seasons = [...new Set(items.filter((i) => i.datum).map((i) => seasonOf(i.datum)))];
   const body = document.querySelector("[data-info-body]");
   if (!seasons.length) {
@@ -433,6 +434,46 @@ async function renderOldNews(requested) {
   select.value = seasons.includes(requested) ? requested : seasons[0];
   select.addEventListener("change", () => show(select.value));
   show(select.value);
+}
+
+const SEARCH_MIN = 2;
+const SEARCH_QUERY = `{
+  "paginas": *[_type == "infopagina" && !(_id in path("drafts.**")) && menu != "Niet in menu" && (titel match $q || count(onderdelen[titel match $q || pt::text(inhoud) match $q]) > 0)]
+    | score(boost(titel match $q, 3))
+    | order(_score desc)[0...12]{titel, "slug": slug.current, menu, "anker": onderdelen[titel match $q || pt::text(inhoud) match $q][0].anker},
+  "teams": *[_type == "team" && (naam match $q || korteNaam match $q) && defined(sportlinkTeamcode)][0...8]{naam, korteNaam, sportlinkTeamcode},
+  "berichten": *[_type == "nieuwsbericht" && !(_id in path("drafts.**")) && (titel match $q || samenvatting match $q || pt::text(tekst) match $q)]
+    | score(boost(titel match $q, 4), boost(samenvatting match $q, 2))
+    | order(_score desc, datum desc)[0...40]{_id, titel, datum, categorie, gearchiveerd}
+}`;
+
+const searchTerms = (text) => text.toLowerCase().split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}'-]/gu, "")).filter((w) => w.length >= SEARCH_MIN).map((w) => `${w}*`);
+
+function searchResults(result) {
+  const pages = result.paginas.map((p) => `<li><a href="pagina.html?p=${esc(p.slug)}${p.anker ? `#${esc(p.anker)}` : ""}"><span class="news-archive__title">${esc(p.titel)}</span><span class="news-archive__cat">${esc(p.menu === "Footer" ? "Overig" : p.menu)}</span></a></li>`);
+  const teams = result.teams.map((t) => `<li><a href="team.html?team=${esc(t.sportlinkTeamcode)}"><span class="news-archive__title">${esc(t.korteNaam || t.naam)}</span><span class="news-archive__cat">Team</span></a></li>`);
+  const news = result.berichten.map((b) => `<li><a href="${esc(articleHref(b))}"><span class="news-archive__date">${b.datum ? esc(longDate(b.datum)) : ""}</span><span class="news-archive__title">${esc(b.titel)}</span><span class="news-archive__cat">${esc(b.gearchiveerd && b.datum ? `Archief ${seasonOf(b.datum)}` : b.categorie || "Clubnieuws")}</span></a></li>`);
+  const group = (title, items) => (items.length ? `<section class="block news-archive__month"><h2 class="page__kicker">${title}</h2><ul class="news-archive__list">${items.join("")}</ul></section>` : "");
+  const total = pages.length + teams.length + news.length;
+  return total ? group("Pagina's", pages) + group("Teams", teams) + group("Nieuws", news) : '<p class="sl-empty">Niets gevonden. Probeer een ander woord.</p>';
+}
+
+async function renderSearch(text) {
+  setNewsHeader("Zoeken");
+  document.querySelector("[data-info-kicker]").textContent = "Be Quick '28";
+  const body = document.querySelector("[data-info-body]");
+  body.innerHTML = `<div class="news-archive"><form class="site-search" role="search" action="pagina.html"><label class="visually-hidden" for="zoekveld">Zoeken op de site</label><input id="zoekveld" name="zoek" type="search" placeholder="Zoek op nieuws, teams of pagina's" value="${esc(text)}" autocomplete="off"><button type="submit">Zoeken</button></form><div data-search-results></div></div>`;
+  const input = body.querySelector("#zoekveld");
+  if (!text) input.focus();
+  const terms = searchTerms(text);
+  const out = body.querySelector("[data-search-results]");
+  if (!terms.length) {
+    out.innerHTML = text ? '<p class="sl-empty">Typ minstens twee letters.</p>' : "";
+    return;
+  }
+  out.innerHTML = '<p class="sl-empty">Zoeken…</p>';
+  const result = await sanity(SEARCH_QUERY, { q: terms });
+  out.innerHTML = searchResults(result);
 }
 
 async function renderIndex(message = "") {
@@ -464,8 +505,17 @@ function renderArticleBody(article) {
   return `<section class="info-part"><div class="info-text">${date}${photo}${intro}${body}</div></section>`;
 }
 
+function markNoindex() {
+  if (document.querySelector('meta[name="robots"]')) return;
+  const meta = document.createElement("meta");
+  meta.name = "robots";
+  meta.content = "noindex";
+  document.head.append(meta);
+}
+
 function showArticle(article, recent = []) {
   document.title = `${article.titel} | Be Quick '28`;
+  if (article.gearchiveerd) markNoindex();
   document.querySelector("[data-info-kicker]").textContent = article.gearchiveerd && article.datum ? `Archief · seizoen ${seasonOf(article.datum)}` : article.categorie || "Clubnieuws";
   document.querySelector("[data-info-title]").textContent = article.titel;
   const nav = document.querySelector("[data-info-nav]");
@@ -522,6 +572,8 @@ const route = () => isPreview && articleId === "voorbeeld"
     ? renderArticle(articleId)
     : params.has("nieuws")
       ? renderArchive()
+    : params.has("zoek")
+      ? renderSearch(params.get("zoek") ?? "")
     : params.has("archief")
       ? renderOldNews(params.get("archief"))
       : params.has("sponsoren")

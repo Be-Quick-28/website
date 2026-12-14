@@ -40,7 +40,7 @@ export async function renderSponsorPage(sanity) {
   const [sponsors, info] = await Promise.all([sanity(SPONSORS_QUERY), sanity(INFO_QUERY)]);
   const groups = LEVELS.map((level) => ({ ...level, leden: sponsors.filter((s) => s.niveau === level.niveau) })).filter((g) => g.leden.length);
   document.title = "Onze sponsoren | Be Quick '28";
-  document.querySelector("[data-info-kicker]").textContent = "Sponsoren";
+  document.querySelector("[data-info-kicker]").textContent = "Be Quick '28";
   document.querySelector("[data-info-title]").textContent = "Onze sponsoren";
   document.querySelector("[data-info-nav]").innerHTML = renderNav(groups, info);
   const cta = info[0] ? `<p class="sponsor-wall__cta">Ook sponsor worden? <a href="pagina.html?p=${esc(info[0].slug)}">Bekijk de mogelijkheden</a></p>` : "";
