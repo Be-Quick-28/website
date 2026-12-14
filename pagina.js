@@ -42,11 +42,11 @@ const INDEX_QUERY = `*[_type == "infopagina" && menu != "Niet in menu"] | order(
 
 const IMAGE_FIELDS = `"url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height`;
 const ARTICLE_QUERY = `*[_type == "nieuwsbericht" && _id == $id][0]{
-  _id, titel, datum, auteur, categorie, samenvatting, link,
+  _id, titel, datum, auteur, categorie, samenvatting, link, gearchiveerd,
   foto{alt, onderschrift, ${IMAGE_FIELDS}},
   tekst[]{..., _type == "image" => {${IMAGE_FIELDS}}, _type == "video" => {"url": asset->url}}
 }`;
-const RECENT_QUERY = `*[_type == "nieuwsbericht" && _id != $id] | order(datum desc)[0...6]{_id, titel, link, "heeftTekst": defined(tekst[0])}`;
+const RECENT_QUERY = `*[_type == "nieuwsbericht" && _id != $id && gearchiveerd != true] | order(datum desc)[0...6]{_id, titel, link, "heeftTekst": defined(tekst[0])}`;
 const PREVIEW_ORIGINS = ["https://bequick28.sanity.studio", "http://localhost:3333"];
 
 async function sanity(query, params = {}) {
@@ -352,7 +352,15 @@ async function renderPage(slug) {
   window.addEventListener("hashchange", openFromHash);
 }
 
-const ARCHIVE_QUERY = `*[_type == "nieuwsbericht" && !(_id in path("drafts.**"))] | order(datum desc){_id, titel, datum, categorie}`;
+const NEWS_LIST_FIELDS = "{_id, titel, datum, categorie}";
+const ARCHIVE_QUERY = `*[_type == "nieuwsbericht" && !(_id in path("drafts.**")) && gearchiveerd != true] | order(datum desc)${NEWS_LIST_FIELDS}`;
+const OLD_NEWS_QUERY = `*[_type == "nieuwsbericht" && !(_id in path("drafts.**")) && gearchiveerd == true] | order(datum desc)${NEWS_LIST_FIELDS}`;
+const SEASON_START_MONTH = 6;
+const seasonOf = (iso) => {
+  const d = new Date(iso);
+  const start = d.getMonth() >= SEASON_START_MONTH ? d.getFullYear() : d.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+};
 const CATEGORIES = ["Heren 1", "Vrouwen 1", "Senioren", "Jeugd", "Activiteiten", "Clubnieuws"];
 const monthLabel = (iso) => new Date(iso).toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
 const shortDate = (iso) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
@@ -373,25 +381,58 @@ function renderArchiveList(items) {
     .join("");
 }
 
-async function renderArchive() {
-  const items = await sanity(ARCHIVE_QUERY);
-  document.title = "Nieuws | Be Quick '28";
-  document.querySelector("[data-info-kicker]").textContent = "Nieuws";
-  document.querySelector("[data-info-title]").textContent = "Alle berichten";
-  document.querySelector("[data-info-nav]")?.remove();
+function renderNewsList(body, items) {
   const present = CATEGORIES.filter((cat) => items.some((item) => (item.categorie || "Clubnieuws") === cat));
-  const body = document.querySelector("[data-info-body]");
-  body.innerHTML = `<div class="news-archive"><div class="news-archive__filter" role="group" aria-label="Filter op categorie">${["Alles", ...present]
+  body.querySelector("[data-news-filter]").innerHTML = ["Alles", ...present]
     .map((cat, i) => `<button type="button" data-cat="${esc(cat)}" aria-pressed="${i === 0}">${esc(cat)}</button>`)
-    .join("")}</div><div data-archive-list>${renderArchiveList(items)}</div></div>`;
-  body.querySelector(".news-archive__filter").addEventListener("click", (event) => {
+    .join("");
+  body.querySelector("[data-archive-list]").innerHTML = items.length ? renderArchiveList(items) : '<p class="sl-empty">Geen berichten.</p>';
+  body.querySelector("[data-news-filter]").onclick = (event) => {
     const button = event.target.closest("button[data-cat]");
     if (!button) return;
     const cat = button.dataset.cat;
     body.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
     const shown = cat === "Alles" ? items : items.filter((item) => (item.categorie || "Clubnieuws") === cat);
     body.querySelector("[data-archive-list]").innerHTML = renderArchiveList(shown);
-  });
+  };
+}
+
+function setNewsHeader(title) {
+  document.title = `${title} | Be Quick '28`;
+  document.querySelector("[data-info-kicker]").textContent = "Nieuws";
+  document.querySelector("[data-info-title]").textContent = title;
+  document.querySelector("[data-info-nav]")?.remove();
+}
+
+async function renderArchive() {
+  const items = await sanity(ARCHIVE_QUERY);
+  setNewsHeader("Alle berichten");
+  const body = document.querySelector("[data-info-body]");
+  body.innerHTML = `<div class="news-archive"><div class="news-archive__filter" role="group" aria-label="Filter op categorie" data-news-filter></div><div data-archive-list></div><p class="news-archive__more"><a class="spread__more" href="pagina.html?archief">Oudere berichten in het archief</a></p></div>`;
+  renderNewsList(body, items);
+}
+
+async function renderOldNews(requested) {
+  const items = await sanity(OLD_NEWS_QUERY);
+  setNewsHeader("Nieuwsarchief");
+  const seasons = [...new Set(items.filter((i) => i.datum).map((i) => seasonOf(i.datum)))];
+  const body = document.querySelector("[data-info-body]");
+  if (!seasons.length) {
+    body.innerHTML = '<div class="news-archive"><p class="sl-empty">Er staan nog geen berichten in het archief.</p><p><a class="spread__more" href="pagina.html?nieuws">Naar het nieuws</a></p></div>';
+    return;
+  }
+  const show = (season) => {
+    body.querySelectorAll("[data-season]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.season === season)));
+    history.replaceState(null, "", `pagina.html?archief=${season}`);
+    renderNewsList(body, items.filter((i) => i.datum && seasonOf(i.datum) === season));
+  };
+  body.innerHTML = `<div class="news-archive"><label class="news-archive__season">Seizoen <select data-season-select>${seasons
+    .map((season) => `<option value="${esc(season)}">${esc(season)}</option>`)
+    .join("")}</select></label><div class="news-archive__filter" role="group" aria-label="Filter op categorie" data-news-filter></div><div data-archive-list></div><p class="news-archive__more"><a class="spread__more" href="pagina.html?nieuws">Naar het actuele nieuws</a></p></div>`;
+  const select = body.querySelector("[data-season-select]");
+  select.value = seasons.includes(requested) ? requested : seasons[0];
+  select.addEventListener("change", () => show(select.value));
+  show(select.value);
 }
 
 async function renderIndex(message = "") {
@@ -425,7 +466,7 @@ function renderArticleBody(article) {
 
 function showArticle(article, recent = []) {
   document.title = `${article.titel} | Be Quick '28`;
-  document.querySelector("[data-info-kicker]").textContent = article.categorie || "Clubnieuws";
+  document.querySelector("[data-info-kicker]").textContent = article.gearchiveerd && article.datum ? `Archief · seizoen ${seasonOf(article.datum)}` : article.categorie || "Clubnieuws";
   document.querySelector("[data-info-title]").textContent = article.titel;
   const nav = document.querySelector("[data-info-nav]");
   if (nav) {
@@ -481,6 +522,8 @@ const route = () => isPreview && articleId === "voorbeeld"
     ? renderArticle(articleId)
     : params.has("nieuws")
       ? renderArchive()
+    : params.has("archief")
+      ? renderOldNews(params.get("archief"))
       : params.has("sponsoren")
         ? renderSponsorPage(sanity)
       : slug

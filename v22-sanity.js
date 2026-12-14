@@ -19,8 +19,8 @@ const NAV_PLATFORMS = ["instagram", "facebook"];
 const IMAGE = `{alt, hotspot, asset->{url}}`;
 const NEWS_FIELDS = `{_id, titel, datum, categorie, samenvatting, link, "heeftTekst": defined(tekst[0]), foto${IMAGE}}`;
 const QUERY = `{
-  "lead": *[_type == "nieuwsbericht"] | order(datum desc)[0]${NEWS_FIELDS},
-  "news": *[_type == "nieuwsbericht"] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
+  "lead": *[_type == "nieuwsbericht" && gearchiveerd != true] | order(datum desc)[0]${NEWS_FIELDS},
+  "news": *[_type == "nieuwsbericht" && gearchiveerd != true] | order(datum desc)[1...${NEWS_GRID_COUNT + 1}]${NEWS_FIELDS},
   "pupilBericht": *[_type == "nieuwsbericht" && (_id match "pupil-*" || titel match "pupil van de week")] | order(datum desc)[0]{_id, titel, foto${IMAGE}},
   "agenda": *[_type == "activiteit" && datum >= now()] | order(datum asc)[0...${AGENDA_COUNT}]{titel, datum, details, link},
   "home": *[_type == "wedstrijd" && locatie == "thuis" && aftrap >= now()] | order(aftrap asc){tegenstander, aftrap, "team": team->korteNaam},

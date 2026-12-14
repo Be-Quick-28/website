@@ -339,3 +339,6 @@ body:not(.is-overview) .team-kicker { display: none; }
 .pupil-form__field textarea { resize: vertical; min-height: 9rem; }
 .pupil-form__field select:focus, .pupil-form__field textarea:focus { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
 .contact-thanks { padding: var(--sc-4); background: #fdeceb; border-left: 4px solid #e3241b; border-radius: 6px; }
+.news-archive__season { display: inline-flex; align-items: center; gap: var(--sc-3); margin: 0 0 var(--sc-4); font-weight: 600; }
+.news-archive__season select { font: inherit; padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--sc-hairline); background: #fff; }
+.news-archive__more { margin: var(--sc-6) 0 0; }
