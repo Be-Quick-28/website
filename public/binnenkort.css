@@ -3,7 +3,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", system-ui, sans-serif; line-height: 1.55; }
 a { color: inherit; }
 .soon { position: relative; min-height: 100vh; overflow: hidden; }
-.soon__photo { position: absolute; inset: 0 0 auto; height: 80vh; background: linear-gradient(to bottom, rgb(13 11 11 / 0.55), var(--bg)), url("/demo/bequick/assets/hele-club.jpg") center 30% / cover; }
+.soon__photo { position: absolute; inset: 0 0 auto; height: 80vh; background: linear-gradient(to bottom, rgb(13 11 11 / 0.55), var(--bg)), url("/assets/hele-club.jpg") center 30% / cover; }
 .soon__wrap { position: relative; max-width: 58rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 2.5rem) 3rem; }
 .soon__logo { width: clamp(9rem, 22vw, 13rem); height: auto; display: block; }
 .soon__kicker { margin: clamp(2rem, 8vh, 5rem) 0 0.5rem; color: var(--red); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.85rem; }

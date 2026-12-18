@@ -1,9 +1,9 @@
-const REALM = "Inside AI demo";
+const REALM = "Be Quick '28 nieuwe website";
 const DEMO_USER = "webmaster";
 const PASSWORD_ENV = "DEMO_BEQUICK_PASSWORD";
 const STUDIO_ORIGINS = ["https://bequick28.sanity.studio"];
 const PUBLIC_ASSET = /\.(css|js|jpe?g|png|svg|webp|gif|ico|woff2?|mp4|webm)$/i;
-export const TEASER_PATH = "/demo/bequick/binnenkort.html";
+export const TEASER_PATH = "/binnenkort.html";
 const STATUS_URL =
   "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production?perspective=published&query=" +
   encodeURIComponent('*[_id == "voorpagina"][0].lancering{open, tussenpagina}');
@@ -135,4 +135,4 @@ function withPrivateHeaders(response: Response, statusCode = response.status): R
   return new Response(response.body, { status: statusCode, statusText: statusCode === response.status ? response.statusText : "OK", headers });
 }
 
-export const config = { path: ["/demo/bequick", "/demo/bequick/*"] };
+export const config = { path: "/*", excludedPath: ["/.netlify/*"] };

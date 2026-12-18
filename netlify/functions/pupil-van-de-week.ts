@@ -5,7 +5,9 @@ const DATASET = "production";
 const API = `https://${PROJECT}.api.sanity.io/v2025-02-19`;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
-const ALLOWED_ORIGINS = ["https://inside-ai.nl", "https://www.inside-ai.nl", "https://bequick28.nl", "https://www.bequick28.nl", "http://localhost:8888"];
+const ALLOWED_ORIGINS = ["https://bequick28.nl", "https://www.bequick28.nl", "http://localhost:8888"];
+const isAllowedOrigin = (origin: string) =>
+  ALLOWED_ORIGINS.includes(origin) || [process.env.URL, process.env.DEPLOY_PRIME_URL].includes(origin);
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -47,7 +49,7 @@ async function notifyWebmaster(answers: Answers, id: string, hasPhoto: boolean) 
 export default async (request: Request) => {
   if (request.method !== "POST") return json(405, { error: "Alleen versturen via het formulier." });
   const origin = request.headers.get("Origin");
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json(403, { error: "Niet toegestaan." });
+  if (origin && !isAllowedOrigin(origin)) return json(403, { error: "Niet toegestaan." });
   const token = process.env.SANITY_PUPIL_TOKEN;
   if (!token) {
     console.error("SANITY_PUPIL_TOKEN ontbreekt");
