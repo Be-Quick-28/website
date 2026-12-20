@@ -1,0 +1,6 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.sanity.io https://behold.pictures; media-src 'self' blob: https://cdn.sanity.io; connect-src 'self' https://19o0pdrn.apicdn.sanity.io https://19o0pdrn.api.sanity.io https://cdn.sanity.io https://data.sportlink.com https://feeds.behold.so; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://www.google.com https://calendar.google.com https://maps.google.com; frame-ancestors https://bequick28.sanity.studio https://www.sanity.io https://sanity.io http://localhost:3333; base-uri 'self'; form-action 'self'; object-src 'none'

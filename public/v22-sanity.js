@@ -50,6 +50,7 @@ const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const safeUrl = (value, fallback = "#") => (/^https?:\/\//.test(value ?? "") ? value : fallback);
+const pageUrl = (value) => (/^[a-z0-9-]+\.html(?:[?#][^\s"'<>]*)?$/i.test(value ?? "") ? value : safeUrl(value));
 
 function imageUrl(image, width, height) {
   const base = image?.asset?.url;
@@ -363,7 +364,7 @@ function renderMemberLinks(links) {
   const list = document.querySelector("[data-member-links]");
   if (!list || !links?.length) return;
   list.innerHTML = links
-    .map((l) => `<li><a href="${esc(safeUrl(l.link))}"><strong>${esc(l.titel)}</strong><span>${esc(l.toelichting)}</span></a></li>`)
+    .map((l) => `<li><a href="${esc(pageUrl(l.link))}"><strong>${esc(l.titel)}</strong><span>${esc(l.toelichting)}</span></a></li>`)
     .join("");
 }
 
