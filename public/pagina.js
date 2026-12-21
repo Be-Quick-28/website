@@ -402,7 +402,7 @@ function renderNewsList(body, items) {
 
 function setNewsHeader(title) {
   document.title = `${title} | Be Quick '28`;
-  document.querySelector("[data-info-kicker]").textContent = "Nieuws";
+  document.querySelector("[data-info-kicker]").textContent = "Be Quick '28";
   document.querySelector("[data-info-title]").textContent = title;
   document.querySelector("[data-info-nav]")?.remove();
 }
@@ -500,7 +500,8 @@ const articleHref = (item) => `pagina.html?bericht=${encodeURIComponent(item._id
 const longDate = (iso) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 function renderArticleBody(article) {
-  const meta = [article.datum ? longDate(article.datum) : "", article.auteur ? `door ${article.auteur.trim()}` : ""].filter(Boolean).join(" · ");
+  const label = article.gearchiveerd && article.datum ? `Archief · seizoen ${seasonOf(article.datum)}` : article.categorie || "Clubnieuws";
+  const meta = [label, article.datum ? longDate(article.datum) : "", article.auteur ? `door ${article.auteur.trim()}` : ""].filter(Boolean).join(" · ");
   const date = meta ? `<p class="info-source">${esc(meta)}</p>` : "";
   const intro = article.samenvatting ? `<p><strong>${esc(article.samenvatting)}</strong></p>` : "";
   const photo = article.foto?.url ? renderImage(article.foto, "foto", false) : "";
@@ -519,7 +520,7 @@ function markNoindex() {
 function showArticle(article, recent = []) {
   document.title = `${article.titel} | Be Quick '28`;
   if (article.gearchiveerd) markNoindex();
-  document.querySelector("[data-info-kicker]").textContent = article.gearchiveerd && article.datum ? `Archief · seizoen ${seasonOf(article.datum)}` : article.categorie || "Clubnieuws";
+  document.querySelector("[data-info-kicker]").textContent = "Be Quick '28";
   document.querySelector("[data-info-title]").textContent = article.titel;
   const nav = document.querySelector("[data-info-nav]");
   if (nav) {

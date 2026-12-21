@@ -63,9 +63,9 @@
 
 /* Teamoverzicht en teamdetail */
 body:not(.is-overview) .team-overview { display: none; }
-body:not(.is-overview) .team-kicker { display: none; }
 .is-overview .team-detail, .is-overview .team-back { display: none; }
 .team-back { color: var(--sc-accent); text-decoration: none; }
+.team-back-wrap { margin: 0 0 0.75rem; font-weight: 600; }
 .team-back::before { content: "\2190  "; }
 .teams-group + .teams-group { margin-top: var(--sc-7); }
 .teams-group h2 { font-family: var(--sc-font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: var(--sc-t-lg); margin: 0 0 var(--sc-3); }
