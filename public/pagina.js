@@ -3,7 +3,8 @@ import { icon } from "./iconen.js";
 import { renderSponsorPage } from "./sponsoren.js?v=4";
 import { contactFormHtml, setupContactForm } from "./contact.js?v=3";
 
-const CONTACT_SLUG = "contactpersonen";
+const CONTACT_SLUGS = ["contactpersonen", "contactformulier"];
+const OWN_FILES = { "pupil-van-de-week": "pupil-van-de-week.html", wedstrijden: "wedstrijden.html", agenda: "agenda.html" };
 
 const SANITY_QUERY_URL = "https://19o0pdrn.apicdn.sanity.io/v2025-02-19/data/query/production";
 const IMAGE_WIDTH = 1200;
@@ -65,6 +66,8 @@ const PAGES_QUERY = `*[_type == "infopagina" && !(_id in path("drafts.**"))].slu
 
 function ownHref(url) {
   const key = linkKey(url);
+  const file = /^bequick28\.nl\/([\w-]+?)(?:\.html)?\/?$/.exec(key)?.[1];
+  if (file && OWN_FILES[file]) return OWN_FILES[file];
   if (ownLinks.has(key)) return ownLinks.get(key);
   const match = /^bequick28\.nl\/(?:[\w-]+\/)*([\w-]+)$/.exec(key);
   return match && pageSlugs.has(match[1]) ? `pagina.html?p=${encodeURIComponent(match[1])}` : undefined;
@@ -224,7 +227,7 @@ function renderList(items) {
 }
 
 function renderButton(block) {
-  const href = safeHref(block.link);
+  const href = ownHref(block.link) ?? safeHref(block.link);
   if (!href || !block.tekst) return "";
   const qr = block.qrUrl ? `<img class="info-cta__qr" src="${esc(block.qrUrl)}?w=240&auto=format" alt="" width="120" height="120" loading="lazy"><span class="info-cta__hint">of scan de QR-code</span>` : "";
   return `<div class="info-cta"><a class="btn btn--accent info-cta__btn" ${linkAttrs(href)}><span>${esc(block.tekst)}<span aria-hidden="true">&nbsp;&rarr;</span></span></a>${qr}</div>`;
@@ -342,7 +345,7 @@ async function renderPage(slug) {
   document.querySelector("[data-info-title]").textContent = page.titel;
   document.querySelector("[data-info-nav]").innerHTML = renderSideNav(page, slug);
   document.querySelector("[data-info-body]").innerHTML =
-    (page.ontbreekt ? notice(page.ontbreekt) : "") + (page.onderdelen ?? []).map((s, i) => renderSection(s, page, i)).join("") + (slug === CONTACT_SLUG ? contactFormHtml() : "");
+    (page.ontbreekt ? notice(page.ontbreekt) : "") + (page.onderdelen ?? []).map((s, i) => renderSection(s, page, i)).join("") + (CONTACT_SLUGS.includes(slug) ? contactFormHtml() : "");
   setupContactForm();
   for (const link of document.querySelectorAll('.nav__links a[href^="pagina.html"]')) {
     if (page.zusjes.some((p) => link.getAttribute("href") === `pagina.html?p=${p.slug}`)) link.setAttribute("aria-current", "page");
